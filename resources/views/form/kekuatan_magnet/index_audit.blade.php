@@ -144,15 +144,22 @@
                             Periode Tahun
                         </label>
 
-                        <select id="year" name="year" class="year-select" required>
-                            <option value="">Pilih Tahun</option>
+                        <div class="col-auto">
+                            <label for="year" class="col-form-label fw-semibold">
+                                Pilih Tahun
+                            </label>
+                        </div>
+                        <div class="col-auto">
+                            <select id="year" name="year" class="form-control form-control-sm" required>
+                                <option value="">Pilih Tahun</option>
 
-                            @for ($year = date('Y'); $year >= 2020; $year--)
-                                <option value="{{ $year }}" {{ request('year') == $year ? 'selected' : '' }}>
-                                    {{ $year }}
-                                </option>
-                            @endfor
-                        </select>
+                                @for ($year = date('Y'); $year >= 2020; $year--)
+                                    <option value="{{ $year }}" {{ request('year') == $year ? 'selected' : '' }}>
+                                        {{ $year }}
+                                    </option>
+                                @endfor
+                            </select>
+                        </div>
 
                         <button type="submit" class="btn btn-danger btn-sm px-3 export-btn">
                             <i class="bi bi-file-earmark-pdf me-1"></i>

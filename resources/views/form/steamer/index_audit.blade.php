@@ -178,7 +178,7 @@
                                         @endif
                                         <form method="GET" action="{{ route('steamer.exportPdfAudit') }}" target="_blank"
                                             class="d-inline">
-                                            <input type="hidden" name="uuid" value="{{ $dep->uuid }}">
+                                            <input type="hidden" name="uuid" value="{{ $item->uuid }}">
 
                                             <button type="submit"
                                                 class="btn btn-danger btn-sm fw-bold shadow-sm text-nowrap">

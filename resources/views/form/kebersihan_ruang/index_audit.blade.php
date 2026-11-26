@@ -335,31 +335,28 @@
                             required>
                     </div>
 
-                    <div>
-                        <label for="export_shift" class="form-label fw-semibold">
-                            Pilih Shift
-                        </label>
-
-                        <select id="export_shift"
-                            name="shift"
-                            class="form-select form-select-sm"
-                            required>
-
-                            <option value="">-- Pilih Shift --</option>
-
-                            <option value="1" {{ request('shift') == '1' ? 'selected' : '' }}>
-                                Shift 1
-                            </option>
-
-                            <option value="2" {{ request('shift') == '2' ? 'selected' : '' }}>
-                                Shift 2
-                            </option>
-
-                            <option value="3" {{ request('shift') == '3' ? 'selected' : '' }}>
-                                Shift 3
-                            </option>
-                        </select>
-                    </div>
+                    <div class="col-auto">
+    <label for="shift" class="col-form-label fw-semibold">
+        Pilih Shift
+    </label>
+</div>
+<div class="col-auto">
+    <select id="shift"
+        name="shift"
+        class="form-control form-control-sm"
+        required>
+        <option value="">-- Pilih Shift --</option>
+        <option value="1" {{ request('shift') == '1' ? 'selected' : '' }}>
+            Shift 1
+        </option>
+        <option value="2" {{ request('shift') == '2' ? 'selected' : '' }}>
+            Shift 2
+        </option>
+        <option value="3" {{ request('shift') == '3' ? 'selected' : '' }}>
+            Shift 3
+        </option>
+    </select>
+</div>
 
                     <button type="submit" class="btn btn-danger btn-sm">
                         <i class="bi bi-file-earmark-pdf"></i>
