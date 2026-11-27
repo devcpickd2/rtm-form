@@ -9,7 +9,7 @@
 
 <div class="container-fluid py-4">
     <div class="card shadow-sm">
-        <div class="card-body"> 
+        <div class="card-body">
             <h4><i class="bi bi-pencil-square"></i> Edit Peneraan Thermometer
                     <span class="badge audit-badge ms-2" @if(!$isAuditMode) style="display:none" @endif>MODE AUDIT</span>
                 </h4>
@@ -77,7 +77,7 @@
                 {{-- Notes --}}
                 <div class="alert alert-warning mt-2 py-2 px-3" style="font-size: 0.9rem;">
                     <i class="bi bi-info-circle"></i>
-                    <strong>Catatan:</strong>  
+                    <strong>Catatan:</strong>
                     <ul class="mb-0 ps-3">
                         <li>Tera termometer dilakukan di setiap awal produksi</li>
                         <li>Termometer ditera dengan memasukkan sensor di es (0 °C)</li>
@@ -87,7 +87,7 @@
                 </div>
                 <div class="alert alert-danger mt-2 py-2 px-3" style="font-size: 0.9rem;">
                     <i class="bi bi-info-circle"></i>
-                    <strong>Standar Tera:</strong>  
+                    <strong>Standar Tera:</strong>
                     <ul class="mb-0 ps-3">
                         <li>0.0°C</li>
                     </ul>
@@ -109,13 +109,13 @@
                         <tbody>
                             @foreach($thermometer->kode_thermometer as $i => $kode)
                             <tr class="pemeriksaan-row">
-                                <td><input type="text" name="kode_thermometer[]" 
+                                <td><input type="text" name="kode_thermometer[]"
                                     value="{{ old('kode_thermometer.'.$i, $kode) }}" class="form-control" required></td>
-                                    <td><input type="text" name="area[]" 
+                                    <td><input type="text" name="area[]"
                                         value="{{ old('area.'.$i, $thermometer->area[$i] ?? '') }}" class="form-control" required></td>
-                                        <td><input type="time" name="waktu_tera[]" 
+                                        <td><input type="time" name="waktu_tera[]"
                                             value="{{ old('waktu_tera.'.$i, $thermometer->waktu_tera[$i] ?? '') }}" class="form-control"></td>
-                                            <td><input type="text" name="hasil_tera[]" 
+                                            <td><input type="text" name="hasil_tera[]"
                                                 value="{{ old('hasil_tera.'.$i, $thermometer->hasil_tera[$i] ?? '') }}" class="form-control hasil_tera" required>
                                                 <div class="text-danger small mt-1 d-none hasil-warning">⚠️ Suhu melebihi standar!, perlu diperbaiki</div>
                                             </td>

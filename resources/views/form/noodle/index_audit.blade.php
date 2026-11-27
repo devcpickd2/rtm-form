@@ -189,16 +189,23 @@
                                                                                             <td>{{ ucwords(str_replace('_', ' ', $key)) }}
                                                                                             </td>
                                                                                             <td>
-                                                                                                {{ implode(', ', array_map(fn($v) => is_array($v) ? json_encode($v) : (string) $v, $value)) }}
+                                                                                                {{ implode(
+                                                                                                    ', ',
+                                                                                                    array_map(function ($v) {
+                                                                                                        return is_array($v) ? json_encode($v) : (string) $v;
+                                                                                                    }, $value),
+                                                                                                ) }}
                                                                                             </td>
                                                                                         </tr>
-                                                                                        @elseif
-                                                                                        (!in_array($key, ['nama_produk', 'kode_produksi', 'bahan_utama', 'kode_bahan', 'berat_bahan']))
-                                                                                        <tr>
-                                                                                            <td>{{ ucwords(str_replace('_', ' ', $key)) }}
-                                                                                            </td>
-                                                                                            <td>{{ $value ?? '-' }}</td>
-                                                                                        </tr>
+                                                                                    @else
+                                                                                        @if (!in_array($key, ['nama_produk', 'kode_produksi', 'bahan_utama', 'kode_bahan', 'berat_bahan']))
+                                                                                            <tr>
+                                                                                                <td>{{ ucwords(str_replace('_', ' ', $key)) }}
+                                                                                                </td>
+                                                                                                <td>{{ $value ?? '-' }}
+                                                                                                </td>
+                                                                                            </tr>
+                                                                                        @endif
                                                                                     @endif
                                                                                 @endforeach
                                                                             </tbody>
@@ -315,8 +322,8 @@
                                             <i class="bi bi-pencil"></i> Update
                                         </a>
 
-                                        <form method="GET" action="{{ route('noodle.exportPdfAudit') }}" target="_blank"
-                                            class="d-inline-block">
+                                        <form method="GET" action="{{ route('noodle.exportPdfAudit') }}"
+                                            target="_blank" class="d-inline-block">
                                             <input type="hidden" name="uuid" value="{{ $dep->uuid }}">
 
                                             <button type="submit" class="btn btn-danger btn-sm mb-1">

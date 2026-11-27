@@ -29,7 +29,7 @@
                         </a>
                        @if (in_array($type_user, [0, 2, 8])) 
                             <a href="{{ route('retain.audit') }}" class="btn btn-audit mr-1">
-                                    <i class="bi bi-clipboard-check"></i> Audit
+                                    <i class="bi bi-clipboard-check"></i>Data Audit
                             </a>
                         
                             <a href="{{ route('retain.recyclebin') }}" class="btn btn-secondary">

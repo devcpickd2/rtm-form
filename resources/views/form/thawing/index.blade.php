@@ -25,9 +25,10 @@
                     <h3><i class="bi bi-list-check"></i> Data Pemeriksaan Proses Thawing</h3>
 
                     <div class="d-flex gap-2">
-                        <a href="{{ route('thawing.create') }}" class="btn btn-success">
+                        <a href="{{ route('thawing.create') }}" class="btn btn-success m-1">
                             <i class="bi bi-plus-circle"></i> Tambah
                         </a>
+
                         @if (in_array($type_user, [0, 2, 8]))
                             <a href="{{ route('thawing.audit') }}" class="btn btn-audit m-1">
                                 <i class="bi bi-clipboard-check"></i> Data Audit
@@ -328,13 +329,13 @@
                 </div>
                 @endif
                 <!-- <form action="{{ route('thawing.destroy', $dep->uuid) }}" method="POST" class="d-inline">
-                                                    @csrf
-                                                    @method('DELETE')
-                                                    <button type="submit" class="btn btn-danger btn-sm"
-                                                    onclick="return confirm('Yakin ingin menghapus?')">
-                                                    <i class="bi bi-trash"></i> Hapus
-                                                </button>
-                                            </form> -->
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        <button type="submit" class="btn btn-danger btn-sm"
+                                                        onclick="return confirm('Yakin ingin menghapus?')">
+                                                        <i class="bi bi-trash"></i> Hapus
+                                                    </button>
+                                                </form> -->
                 </td>
                 </tr>
             @empty

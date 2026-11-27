@@ -29,7 +29,7 @@
                         </a>
                         @if (in_array($type_user, [0, 2, 8]))
                             <a href="{{ route('sample_bulanan.audit') }}" class="btn btn-audit">
-                                <i class="bi bi-clipboard-check"></i> Audit
+                                <i class="bi bi-clipboard-check"></i> Data Audit
                             </a>
                         @endif
                     </div>
