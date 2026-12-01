@@ -477,7 +477,7 @@
     @endif
 
     <!-- Verif SPV -->
-    @if (in_array($type_user, [0, 1, ]))
+    @if (in_array($type_user, [9]))
         <div class="sidebar-heading">Verification SPV</div>
         @php
             $suhuActive = request()->routeIs('suhu.verification') || request()->routeIs('suhu.recyclebin');

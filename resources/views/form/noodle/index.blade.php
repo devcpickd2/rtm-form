@@ -624,7 +624,7 @@
                                                     <input type="hidden" name="uuid" value="{{ $dep->uuid }}">
 
                                                     <button type="submit"
-                                                        class="btn btn-danger btn-sm fw-bold shadow-sm ms-1">
+                                                        class="btn btn-info btn-sm fw-bold shadow-sm ms-1">
                                                         <i class="bi bi-file-earmark-pdf"></i> Export PDF
                                                     </button>
                                                 </form>
