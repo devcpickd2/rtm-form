@@ -453,26 +453,38 @@ class SteamerController extends Controller
         $pdf->Cell(193, 5, 'QR 06/02', 0, 1, 'R');
 
         $pdf->SetFont('times', '', 8);
-        // === CATATAN ===
-        // === CATATAN ===
-        $all_notes = Steamer::whereDate('date', $steamer->date)
-            ->pluck('catatan')
-            ->filter(fn($v) => !is_null($v) && trim((string)$v) !== '')
-            ->toArray();
+
+        // =====================================================
+        // CATATAN - HANYA DARI DATA STEAMER YANG DIPILIH
+        // =====================================================
+
+        $pdf->Ln(2);
+
+        $pdf->SetFont('times', 'B', 8);
+        $pdf->Cell(0, 6, 'Catatan:', 0, 1);
+
+        $pdf->SetFont('times', '', 8);
+
+        // Ambil catatan hanya dari UUID Steamer yang sedang diekspor
+        $catatan = trim((string) ($steamer->catatan ?? ''));
 
         $notes_lines = [];
-        foreach ($all_notes as $catatan) {
-            $catatan = trim((string)$catatan);
-            if (empty($catatan)) continue;
+
+        if ($catatan !== '') {
 
             $decoded = json_decode($catatan, true);
 
             if (json_last_error() === JSON_ERROR_NONE && is_array($decoded)) {
-                foreach ($decoded as $item) {
-                    $isi = trim($item['isi'] ?? '');
-                    if (empty($isi)) continue;
 
-                    $pukul_awal  = $item['pukul_awal']  ?? null;
+                foreach ($decoded as $item) {
+
+                    $isi = trim($item['isi'] ?? '');
+
+                    if ($isi === '') {
+                        continue;
+                    }
+
+                    $pukul_awal = $item['pukul_awal'] ?? null;
                     $pukul_akhir = $item['pukul_akhir'] ?? null;
 
                     if ($pukul_awal && $pukul_akhir) {
@@ -483,22 +495,24 @@ class SteamerController extends Controller
                         $waktu = null;
                     }
 
-                    $notes_lines[] = $waktu ? "- {$waktu} = {$isi}" : "- {$isi}";
+                    $notes_lines[] = $waktu
+                        ? "- {$waktu} = {$isi}"
+                        : "- {$isi}";
                 }
             } else {
+                // Jika catatan bukan JSON, cetak sebagai teks biasa
                 $notes_lines[] = "- {$catatan}";
             }
         }
 
-        $notes_text = !empty($notes_lines) ? implode("\n", $notes_lines) : '-';
+        $notes_text = !empty($notes_lines)
+            ? implode("\n", $notes_lines)
+            : '-';
 
-        $pdf->Ln(2);
-        $pdf->SetFont('times', 'B', 8);
-        $pdf->Cell(0, 6, 'Catatan:', 0, 1);
-        $pdf->SetFont('times', '', 8);
         $pdf->MultiCell(0, 5, $notes_text, 0, 'L');
 
         $pdf->Ln(2);
+
         // === TTD / PARAF ===
         $last = $steamer;
         $qc = User::where('username', $last->username)->first();
@@ -555,12 +569,11 @@ class SteamerController extends Controller
         exit;
     }
 
-
     // ======================================================
     // EXPORT KHUSUS DATA AUDIT
     // ======================================================
 
-public function exportPdfAudit(Request $request)
+    public function exportPdfAudit(Request $request)
     {
         require_once base_path('vendor/tecnickcom/tcpdf/tcpdf.php');
 

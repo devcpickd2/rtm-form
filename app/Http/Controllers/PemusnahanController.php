@@ -248,6 +248,7 @@ class PemusnahanController extends Controller
             ->with('success', 'Data berhasil dihapus permanen.');
     }
 
+
     public function exportPdf(Request $request)
     {
         require_once base_path('vendor/tecnickcom/tcpdf/tcpdf.php');
@@ -261,7 +262,7 @@ class PemusnahanController extends Controller
         }
 
         $first = $data->first();
-        $last  = $data->last();
+        $last = $data->last();
 
         $hariList = [
             'Sunday' => 'Minggu',
@@ -274,20 +275,26 @@ class PemusnahanController extends Controller
         ];
 
         $tanggalStr = $first->date;
-        $hari    = $hariList[date('l', strtotime($tanggalStr))] ?? '-';
-        $tanggal = date('d-m-Y', strtotime($tanggalStr)) ?? '-';
+        $hari = $hariList[date('l', strtotime($tanggalStr))] ?? '-';
+        $tanggal = date('d-m-Y', strtotime($tanggalStr));
 
         $shiftText = $data->pluck('shift')->unique()->implode(', ');
 
-        $no_mobil   = $first->no_mobil ?? '-';
+        $no_mobil = $first->no_mobil ?? '-';
         $nama_supir = $first->nama_supir ?? '-';
 
         $pdf = new \TCPDF('L', 'mm', 'LEGAL', true, 'UTF-8', false);
+
         $pdf->setPrintHeader(false);
         $pdf->setPrintFooter(false);
         $pdf->SetMargins(10, 10, 10);
-        $pdf->SetAutoPageBreak(true, 10);
+        $pdf->SetAutoPageBreak(false, 10);
+
         $pdf->AddPage();
+
+        // =====================================================
+        // HEADER DOKUMEN
+        // =====================================================
 
         $pdf->SetFont('times', 'I', 8);
         $pdf->Cell(0, 4, "PT. Charoen Pokphand Indonesia", 0, 1, 'L');
@@ -299,34 +306,53 @@ class PemusnahanController extends Controller
         $pdf->Ln(3);
 
         $pdf->SetFont('times', '', 10);
-        $pdf->SetFont('times', '', 10);
 
         $pdf->Cell(30, 6, 'Hari/Tanggal', 0, 0);
         $pdf->Cell(60, 6, ": {$hari}, {$tanggal}", 0, 0);
         $pdf->Ln();
 
-        $pdf->SetFont('times', 'B', 9);
-        $pdf->SetFillColor(230, 230, 230);
+        // =====================================================
+        // FUNGSI HEADER TABEL
+        // =====================================================
 
-        $pdf->Cell(10, 12, 'No', 1, 0, 'C', true);
-        $pdf->Cell(80, 12, 'Nama Produk', 1, 0, 'C', true);
-        $pdf->Cell(65, 12, 'Kode Produksi', 1, 0, 'C', true);
-        $pdf->Cell(35, 12, 'Kode Exp.', 1, 0, 'C', true);
-        $pdf->Cell(90, 12, 'Analisa Masalah', 1, 0, 'C', true);
-        $pdf->Cell(50, 12, 'Keterangan', 1, 1, 'C', true);
+        $printTableHeader = function () use ($pdf) {
 
-        $pdf->SetFont('times', '', 9);
+            $pdf->SetFont('times', 'B', 9);
+            $pdf->SetFillColor(230, 230, 230);
+
+            $pdf->Cell(10, 12, 'No', 1, 0, 'C', true);
+            $pdf->Cell(80, 12, 'Nama Produk', 1, 0, 'C', true);
+            $pdf->Cell(65, 12, 'Kode Produksi', 1, 0, 'C', true);
+            $pdf->Cell(35, 12, 'Kode Exp.', 1, 0, 'C', true);
+            $pdf->Cell(90, 12, 'Analisa Masalah', 1, 0, 'C', true);
+            $pdf->Cell(50, 12, 'Keterangan', 1, 1, 'C', true);
+
+            $pdf->SetFont('times', '', 9);
+        };
+
+        $printTableHeader();
+
+        // =====================================================
+        // DATA TABEL
+        // =====================================================
+
         $no = 1;
+
+        $bottomLimit = $pdf->getPageHeight() - 15;
 
         foreach ($data as $item) {
 
-            $nama       = $item->nama_produk ?? '-';
-            $kode       = $item->kode_produksi ?? '-';
-            $expired    = date('d-m-Y', strtotime($item->expired_date)) ?? '-';
-            $analisa    = $item->analisis ?? '-';
+            $nama = $item->nama_produk ?? '-';
+            $kode = $item->kode_produksi ?? '-';
+
+            $expired = $item->expired_date
+                ? date('d-m-Y', strtotime($item->expired_date))
+                : '-';
+
+            $analisa = $item->analisis ?? '-';
             $keterangan = $item->keterangan ?? '-';
 
-            // Hitung tinggi row otomatis
+            // Hitung tinggi setiap kolom
             $h1 = $pdf->getStringHeight(80, $nama);
             $h2 = $pdf->getStringHeight(65, $kode);
             $h3 = $pdf->getStringHeight(35, $expired);
@@ -335,102 +361,216 @@ class PemusnahanController extends Controller
 
             $rowHeight = max($h1, $h2, $h3, $h4, $h5, 8);
 
-            $x = $pdf->GetX();
+            // =================================================
+            // CEK RUANG HALAMAN SEBELUM CETAK SATU BARIS
+            // =================================================
+
+            if ($pdf->GetY() + $rowHeight > $bottomLimit) {
+
+                $pdf->AddPage();
+
+                // Cetak ulang header tabel
+                //$printTableHeader();
+            }
+
+            // Posisi awal baris
+            $x = 10;
             $y = $pdf->GetY();
 
-            $pdf->Cell(10, $rowHeight, $no++, 1, 0, 'C');
+            // Kolom nomor
+            $pdf->SetXY($x, $y);
+            $pdf->Cell(10, $rowHeight, $no, 1, 0, 'C');
 
-            $pdf->MultiCell(80, $rowHeight, $nama, 1, 'L', false, 0, $x + 10,  $y, true);
-            $pdf->MultiCell(65, $rowHeight, $kode, 1, 'C', false, 0, $x + 90,  $y, true);
-            $pdf->MultiCell(35, $rowHeight, $expired, 1, 'C', false, 0, $x + 155, $y, true);
-            $pdf->MultiCell(90, $rowHeight, $analisa, 1, 'C', false, 0, $x + 190, $y, true);
-            $pdf->MultiCell(50, $rowHeight, $keterangan, 1, 'L', false, 1, $x + 280, $y, true);
+            // Kolom nama produk
+            $pdf->SetXY($x + 10, $y);
+            $pdf->MultiCell(80, $rowHeight, $nama, 1, 'L', false, 0);
+
+            // Kolom kode produksi
+            $pdf->SetXY($x + 90, $y);
+            $pdf->MultiCell(65, $rowHeight, $kode, 1, 'C', false, 0);
+
+            // Kolom expired
+            $pdf->SetXY($x + 155, $y);
+            $pdf->MultiCell(35, $rowHeight, $expired, 1, 'C', false, 0);
+
+            // Kolom analisa masalah
+            $pdf->SetXY($x + 190, $y);
+            $pdf->MultiCell(90, $rowHeight, $analisa, 1, 'C', false, 0);
+
+            // Kolom keterangan
+            $pdf->SetXY($x + 280, $y);
+            $pdf->MultiCell(50, $rowHeight, $keterangan, 1, 'L', false, 0);
+
+            // Pindahkan posisi ke baris berikutnya
+            $pdf->SetXY(10, $y + $rowHeight);
+
+            $no++;
         }
+
+        // =====================================================
+        // INFORMASI QR CODE
+        // =====================================================
+
         $pdf->SetFont('times', 'I', 8);
         $pdf->Cell(330, 5, 'QR 39/00', 0, 1, 'R');
 
+        // =====================================================
+        // DATA QC DAN SUPERVISOR
+        // =====================================================
+
         $last = $data->last();
+
         $qc = User::where('username', $last->username)->first();
         $spv = User::where('username', $last->nama_spv ?? '')->first();
 
-        $qc_tgl   = $last->created_at ? $last->created_at->format('d-m-Y H:i') : '-';
-        $spv_tgl  = $last->tgl_update_spv ? date('d-m-Y H:i', strtotime($last->tgl_update_spv)) : '-';
+        $qc_tgl = $last->created_at
+            ? $last->created_at->format('d-m-Y H:i')
+            : '-';
+
+        $spv_tgl = $last->tgl_update_spv
+            ? date('d-m-Y H:i', strtotime($last->tgl_update_spv))
+            : '-';
+
+        // =====================================================
+        // POSISI QR CODE
+        // =====================================================
 
         $barcode_size = 15;
         $y_offset = 5;
+
         $page_width = $pdf->getPageWidth();
+
         $margin = 50;
         $usable_width = $page_width - 2 * $margin;
+
         $gap = ($usable_width - 3 * $barcode_size) / 2;
+
         $x_positions_centered = [
             $margin,
             $margin + $barcode_size + $gap,
             $margin + 2 * ($barcode_size + $gap)
         ];
-        // Tinggi area barcode + text
+
         $signatureHeight = 35;
 
-        // Kalau sisa halaman tidak cukup, tambah page baru
+        // Cek ruang tanda tangan
         if (($pdf->GetY() + $signatureHeight) > ($pdf->getPageHeight() - 15)) {
             $pdf->AddPage();
         }
 
         $y_start = $pdf->GetY();
+
         $pdf->SetFont('times', '', 8);
+
+        // =====================================================
+        // QR CODE QC DAN SUPERVISOR
+        // =====================================================
+
         if ($last->status_spv == 1 && $spv) {
-            // ===== QC =====
+
+            // QR CODE QC
             $pdf->SetXY($x_positions_centered[0], $y_start);
             $pdf->Cell($barcode_size, 6, 'Dibuat Oleh', 0, 1, 'C');
+
             $qc_name = $qc?->name ?? '-';
+
             $qc_text = "Jabatan: QC Inspector\nNama: {$qc_name}\nTgl Dibuat: {$qc_tgl}";
-            $pdf->write2DBarcode($qc_text, 'QRCODE,L', $x_positions_centered[0], $y_start + $y_offset, $barcode_size, $barcode_size, null, 'N');
-            $pdf->SetXY($x_positions_centered[0], $y_start + $y_offset + $barcode_size);
+
+            $pdf->write2DBarcode(
+                $qc_text,
+                'QRCODE,L',
+                $x_positions_centered[0],
+                $y_start + $y_offset,
+                $barcode_size,
+                $barcode_size,
+                null,
+                'N'
+            );
+
+            $pdf->SetXY(
+                $x_positions_centered[0],
+                $y_start + $y_offset + $barcode_size
+            );
+
             $pdf->MultiCell($barcode_size, 5, "QC Inspector", 0, 'C');
 
-
-            // ===== Supervisor =====
+            // QR CODE SUPERVISOR
             $pdf->SetXY($x_positions_centered[2], $y_start);
             $pdf->Cell($barcode_size, 6, 'Disetujui Oleh', 0, 1, 'C');
+
             $spv_name = $spv->name ?? '-';
+
             $spv_text = "Jabatan: Supervisor QC\nNama: {$spv_name}\nTgl Verifikasi: {$spv_tgl}";
-            $pdf->write2DBarcode($spv_text, 'QRCODE,L', $x_positions_centered[2], $y_start + $y_offset, $barcode_size, $barcode_size, null, 'N');
-            $pdf->SetXY($x_positions_centered[2], $y_start + $y_offset + $barcode_size);
+
+            $pdf->write2DBarcode(
+                $spv_text,
+                'QRCODE,L',
+                $x_positions_centered[2],
+                $y_start + $y_offset,
+                $barcode_size,
+                $barcode_size,
+                null,
+                'N'
+            );
+
+            $pdf->SetXY(
+                $x_positions_centered[2],
+                $y_start + $y_offset + $barcode_size
+            );
+
             $pdf->MultiCell($barcode_size, 5, "Supervisor QC", 0, 'C');
         } else {
+
             $pdf->SetXY($x_positions_centered[2], $y_start + 20);
+
             $pdf->SetFont('times', '', 10);
             $pdf->SetTextColor(255, 0, 0);
-            $pdf->Cell($barcode_size, 6, 'Data belum diverifikasi', 0, 0, 'C');
+
+            $pdf->Cell(
+                $barcode_size,
+                6,
+                'Data belum diverifikasi',
+                0,
+                0,
+                'C'
+            );
+
             $pdf->SetTextColor(0);
         }
+
+        // =====================================================
+        // OUTPUT PDF
+        // =====================================================
 
         if (ob_get_length()) {
             ob_end_clean();
         }
 
-        return response($pdf->Output("Pemusnahan Produk_{$tanggal}.pdf", 'S'))
-            ->header('Content-Type', 'application/pdf');
+        return response(
+            $pdf->Output("Pemusnahan Produk_{$tanggal}.pdf", 'S')
+        )->header('Content-Type', 'application/pdf');
     }
-
-
     // ======================================================
     // EXPORT KHUSUS DATA AUDIT
     // ======================================================
 
-public function exportPdfAudit(Request $request)
+
+    public function exportPdfAudit(Request $request)
     {
         require_once base_path('vendor/tecnickcom/tcpdf/tcpdf.php');
 
         $date = \Carbon\Carbon::parse($request->input('date'))->format('Y-m-d');
 
-        $data = Pemusnahan::auditData()->whereDate('date', $date)->get();
+        $data = Pemusnahan::auditData()
+            ->whereDate('date', $date)
+            ->get();
 
         if ($data->isEmpty()) {
             return back()->with('error', 'Tidak ada data retur untuk tanggal ini');
         }
 
         $first = $data->first();
-        $last  = $data->last();
+        $last = $data->last();
 
         $hariList = [
             'Sunday' => 'Minggu',
@@ -443,20 +583,26 @@ public function exportPdfAudit(Request $request)
         ];
 
         $tanggalStr = $first->date;
-        $hari    = $hariList[date('l', strtotime($tanggalStr))] ?? '-';
-        $tanggal = date('d-m-Y', strtotime($tanggalStr)) ?? '-';
+        $hari = $hariList[date('l', strtotime($tanggalStr))] ?? '-';
+        $tanggal = date('d-m-Y', strtotime($tanggalStr));
 
         $shiftText = $data->pluck('shift')->unique()->implode(', ');
 
-        $no_mobil   = $first->no_mobil ?? '-';
+        $no_mobil = $first->no_mobil ?? '-';
         $nama_supir = $first->nama_supir ?? '-';
 
         $pdf = new \TCPDF('L', 'mm', 'LEGAL', true, 'UTF-8', false);
+
         $pdf->setPrintHeader(false);
         $pdf->setPrintFooter(false);
         $pdf->SetMargins(10, 10, 10);
-        $pdf->SetAutoPageBreak(true, 10);
+        $pdf->SetAutoPageBreak(false, 10);
+
         $pdf->AddPage();
+
+        // =====================================================
+        // HEADER DOKUMEN
+        // =====================================================
 
         $pdf->SetFont('times', 'I', 8);
         $pdf->Cell(0, 4, "PT. Charoen Pokphand Indonesia", 0, 1, 'L');
@@ -468,34 +614,52 @@ public function exportPdfAudit(Request $request)
         $pdf->Ln(3);
 
         $pdf->SetFont('times', '', 10);
-        $pdf->SetFont('times', '', 10);
 
         $pdf->Cell(30, 6, 'Hari/Tanggal', 0, 0);
         $pdf->Cell(60, 6, ": {$hari}, {$tanggal}", 0, 0);
         $pdf->Ln();
 
-        $pdf->SetFont('times', 'B', 9);
-        $pdf->SetFillColor(230, 230, 230);
+        // =====================================================
+        // HEADER TABEL (HANYA HALAMAN PERTAMA)
+        // =====================================================
 
-        $pdf->Cell(10, 12, 'No', 1, 0, 'C', true);
-        $pdf->Cell(80, 12, 'Nama Produk', 1, 0, 'C', true);
-        $pdf->Cell(65, 12, 'Kode Produksi', 1, 0, 'C', true);
-        $pdf->Cell(35, 12, 'Kode Exp.', 1, 0, 'C', true);
-        $pdf->Cell(90, 12, 'Analisa Masalah', 1, 0, 'C', true);
-        $pdf->Cell(50, 12, 'Keterangan', 1, 1, 'C', true);
+        $printTableHeader = function () use ($pdf) {
 
-        $pdf->SetFont('times', '', 9);
+            $pdf->SetFont('times', 'B', 9);
+            $pdf->SetFillColor(230, 230, 230);
+
+            $pdf->Cell(10, 12, 'No', 1, 0, 'C', true);
+            $pdf->Cell(80, 12, 'Nama Produk', 1, 0, 'C', true);
+            $pdf->Cell(65, 12, 'Kode Produksi', 1, 0, 'C', true);
+            $pdf->Cell(35, 12, 'Kode Exp.', 1, 0, 'C', true);
+            $pdf->Cell(90, 12, 'Analisa Masalah', 1, 0, 'C', true);
+            $pdf->Cell(50, 12, 'Keterangan', 1, 1, 'C', true);
+
+            $pdf->SetFont('times', '', 9);
+        };
+
+        $printTableHeader();
+
+        // =====================================================
+        // DATA TABEL
+        // =====================================================
+
         $no = 1;
+        $bottomLimit = $pdf->getPageHeight() - 15;
 
         foreach ($data as $item) {
 
-            $nama       = $item->nama_produk ?? '-';
-            $kode       = $item->kode_produksi ?? '-';
-            $expired    = date('d-m-Y', strtotime($item->expired_date)) ?? '-';
-            $analisa    = $item->analisis ?? '-';
+            $nama = $item->nama_produk ?? '-';
+            $kode = $item->kode_produksi ?? '-';
+
+            $expired = $item->expired_date
+                ? date('d-m-Y', strtotime($item->expired_date))
+                : '-';
+
+            $analisa = $item->analisis ?? '-';
             $keterangan = $item->keterangan ?? '-';
 
-            // Hitung tinggi row otomatis
+            // Hitung tinggi setiap kolom
             $h1 = $pdf->getStringHeight(80, $nama);
             $h2 = $pdf->getStringHeight(65, $kode);
             $h3 = $pdf->getStringHeight(35, $expired);
@@ -504,80 +668,192 @@ public function exportPdfAudit(Request $request)
 
             $rowHeight = max($h1, $h2, $h3, $h4, $h5, 8);
 
-            $x = $pdf->GetX();
+            // =================================================
+            // CEK RUANG HALAMAN
+            // =================================================
+
+            if ($pdf->GetY() + $rowHeight > $bottomLimit) {
+
+                $pdf->AddPage();
+
+                // Tidak mencetak ulang header tabel
+            }
+
+            // Posisi awal baris
+            $x = 10;
             $y = $pdf->GetY();
 
-            $pdf->Cell(10, $rowHeight, $no++, 1, 0, 'C');
+            // Kolom nomor
+            $pdf->SetXY($x, $y);
+            $pdf->Cell(10, $rowHeight, $no, 1, 0, 'C');
 
-            $pdf->MultiCell(80, $rowHeight, $nama, 1, 'L', false, 0, $x + 10,  $y, true);
-            $pdf->MultiCell(65, $rowHeight, $kode, 1, 'C', false, 0, $x + 90,  $y, true);
-            $pdf->MultiCell(35, $rowHeight, $expired, 1, 'C', false, 0, $x + 155, $y, true);
-            $pdf->MultiCell(90, $rowHeight, $analisa, 1, 'C', false, 0, $x + 190, $y, true);
-            $pdf->MultiCell(50, $rowHeight, $keterangan, 1, 'L', false, 1, $x + 280, $y, true);
+            // Kolom nama produk
+            $pdf->SetXY($x + 10, $y);
+            $pdf->MultiCell(80, $rowHeight, $nama, 1, 'L', false, 0);
+
+            // Kolom kode produksi
+            $pdf->SetXY($x + 90, $y);
+            $pdf->MultiCell(65, $rowHeight, $kode, 1, 'C', false, 0);
+
+            // Kolom expired
+            $pdf->SetXY($x + 155, $y);
+            $pdf->MultiCell(35, $rowHeight, $expired, 1, 'C', false, 0);
+
+            // Kolom analisa masalah
+            $pdf->SetXY($x + 190, $y);
+            $pdf->MultiCell(90, $rowHeight, $analisa, 1, 'C', false, 0);
+
+            // Kolom keterangan
+            $pdf->SetXY($x + 280, $y);
+            $pdf->MultiCell(50, $rowHeight, $keterangan, 1, 'L', false, 0);
+
+            // Posisi baris berikutnya
+            $pdf->SetXY(10, $y + $rowHeight);
+
+            $no++;
         }
+
+        // =====================================================
+        // QR 39/00
+        // =====================================================
+
         $pdf->SetFont('times', 'I', 8);
         $pdf->Cell(330, 5, 'QR 39/00', 0, 1, 'R');
 
+        // =====================================================
+        // DATA QC DAN SUPERVISOR
+        // =====================================================
+
         $last = $data->last();
+
         $qc = User::where('username', $last->username)->first();
         $spv = User::where('username', $last->nama_spv ?? '')->first();
 
-        $qc_tgl   = $last->created_at ? $last->created_at->format('d-m-Y H:i') : '-';
-        $spv_tgl  = $last->tgl_update_spv ? date('d-m-Y H:i', strtotime($last->tgl_update_spv)) : '-';
+        $qc_tgl = $last->created_at
+            ? $last->created_at->format('d-m-Y H:i')
+            : '-';
+
+        $spv_tgl = $last->tgl_update_spv
+            ? date('d-m-Y H:i', strtotime($last->tgl_update_spv))
+            : '-';
+
+        // =====================================================
+        // POSISI QR CODE
+        // =====================================================
 
         $barcode_size = 15;
         $y_offset = 5;
+
         $page_width = $pdf->getPageWidth();
+
         $margin = 50;
         $usable_width = $page_width - 2 * $margin;
+
         $gap = ($usable_width - 3 * $barcode_size) / 2;
+
         $x_positions_centered = [
             $margin,
             $margin + $barcode_size + $gap,
             $margin + 2 * ($barcode_size + $gap)
         ];
-        // Tinggi area barcode + text
+
         $signatureHeight = 35;
 
-        // Kalau sisa halaman tidak cukup, tambah page baru
+        // Cek ruang tanda tangan
         if (($pdf->GetY() + $signatureHeight) > ($pdf->getPageHeight() - 15)) {
             $pdf->AddPage();
         }
 
         $y_start = $pdf->GetY();
+
         $pdf->SetFont('times', '', 8);
+
+        // =====================================================
+        // QR CODE QC DAN SUPERVISOR
+        // =====================================================
+
         if ($last->status_spv == 1 && $spv) {
-            // ===== QC =====
+
+            // QR CODE QC
             $pdf->SetXY($x_positions_centered[0], $y_start);
             $pdf->Cell($barcode_size, 6, 'Dibuat Oleh', 0, 1, 'C');
+
             $qc_name = $qc?->name ?? '-';
+
             $qc_text = "Jabatan: QC Inspector\nNama: {$qc_name}\nTgl Dibuat: {$qc_tgl}";
-            $pdf->write2DBarcode($qc_text, 'QRCODE,L', $x_positions_centered[0], $y_start + $y_offset, $barcode_size, $barcode_size, null, 'N');
-            $pdf->SetXY($x_positions_centered[0], $y_start + $y_offset + $barcode_size);
+
+            $pdf->write2DBarcode(
+                $qc_text,
+                'QRCODE,L',
+                $x_positions_centered[0],
+                $y_start + $y_offset,
+                $barcode_size,
+                $barcode_size,
+                null,
+                'N'
+            );
+
+            $pdf->SetXY(
+                $x_positions_centered[0],
+                $y_start + $y_offset + $barcode_size
+            );
+
             $pdf->MultiCell($barcode_size, 5, "QC Inspector", 0, 'C');
 
-
-            // ===== Supervisor =====
+            // QR CODE SUPERVISOR
             $pdf->SetXY($x_positions_centered[2], $y_start);
             $pdf->Cell($barcode_size, 6, 'Disetujui Oleh', 0, 1, 'C');
+
             $spv_name = $spv->name ?? '-';
+
             $spv_text = "Jabatan: Supervisor QC\nNama: {$spv_name}\nTgl Verifikasi: {$spv_tgl}";
-            $pdf->write2DBarcode($spv_text, 'QRCODE,L', $x_positions_centered[2], $y_start + $y_offset, $barcode_size, $barcode_size, null, 'N');
-            $pdf->SetXY($x_positions_centered[2], $y_start + $y_offset + $barcode_size);
+
+            $pdf->write2DBarcode(
+                $spv_text,
+                'QRCODE,L',
+                $x_positions_centered[2],
+                $y_start + $y_offset,
+                $barcode_size,
+                $barcode_size,
+                null,
+                'N'
+            );
+
+            $pdf->SetXY(
+                $x_positions_centered[2],
+                $y_start + $y_offset + $barcode_size
+            );
+
             $pdf->MultiCell($barcode_size, 5, "Supervisor QC", 0, 'C');
         } else {
+
             $pdf->SetXY($x_positions_centered[2], $y_start + 20);
+
             $pdf->SetFont('times', '', 10);
             $pdf->SetTextColor(255, 0, 0);
-            $pdf->Cell($barcode_size, 6, 'Data belum diverifikasi', 0, 0, 'C');
+
+            $pdf->Cell(
+                $barcode_size,
+                6,
+                'Data belum diverifikasi',
+                0,
+                0,
+                'C'
+            );
+
             $pdf->SetTextColor(0);
         }
+
+        // =====================================================
+        // OUTPUT PDF
+        // =====================================================
 
         if (ob_get_length()) {
             ob_end_clean();
         }
 
-        return response($pdf->Output("Pemusnahan Produk_{$tanggal}.pdf", 'S'))
-            ->header('Content-Type', 'application/pdf');
+        return response(
+            $pdf->Output("Pemusnahan Produk Audit_{$tanggal}.pdf", 'S')
+        )->header('Content-Type', 'application/pdf');
     }
 }
