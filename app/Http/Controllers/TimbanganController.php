@@ -115,7 +115,7 @@ class TimbanganController extends Controller
             'catatan' => $request->catatan,
             'username' => $username,
             'nama_produksi' => $nama_produksi,
-            'status_produksi' => "1",
+            'status_produksi' => "0",
             'status_spv' => "0",
         ];
 
@@ -249,7 +249,7 @@ class TimbanganController extends Controller
 
         // Redirect kembali ke halaman & filter sebelumnya
         return redirect()
-            ->route('timbangan.verification', $query)
+            ->route('timbangan.index', $query)
             ->with('success', 'Status verifikasi berhasil diperbarui.');
     }
 

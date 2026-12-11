@@ -10,6 +10,8 @@
     $type_user = $user->type_user;
 @endphp
 @section('content')
+    @include('form.partials.multiple-verification', ['module' => 'kekuatan_magnet'])
+
     <div class="container-fluid py-0">
         {{-- Alert sukses --}}
         @if (session('success'))
@@ -33,7 +35,7 @@
                                 <i class="bi bi-clipboard-check"></i> Audit Data
                             </a>
 
-                            <a href="{{ route('kekuatan_magnet.recyclebin') }}" class="btn btn-secondary">
+                            <a href="{{ route('kekuatan_magnet.recyclebin') }}" class="btn btn-secondary mr-1">
                                 <i class="bi bi-trash"></i> Recycle Bin
                             </a>
                         @endif
@@ -72,7 +74,7 @@
                                 <th>Keterangan</th>
                                 <th>QC</th>
                                 <th>Produksi</th>
-                                <th>SPV</th>
+                                <th>Status</th>
                                 <th>Action</th>
                             </tr>
                         </thead>
@@ -92,57 +94,67 @@
                                     <td class="text-center align-middle">{{ $dep->username }}</td>
                                     <td class="text-center align-middle">{{ $dep->nama_produksi }}</td>
                                     <td class="text-center align-middle">
-                                        @if ($dep->status_spv == 0)
-                                            <span class="fw-bold text-secondary">Created</span>
-                                        @elseif ($dep->status_spv == 1)
-                                            <span class="fw-bold text-success">Verified</span>
-                                        @elseif ($dep->status_spv == 2)
-                                            <a href="javascript:void(0);" data-bs-toggle="modal"
-                                                data-bs-target="#revisionModal{{ $dep->uuid }}"
-                                                class="text-danger fw-bold text-decoration-none"
-                                                style="cursor: pointer;">Revision</a>
-
-                                            <div class="modal fade" id="revisionModal{{ $dep->uuid }}" tabindex="-1"
-                                                aria-labelledby="revisionModalLabel{{ $dep->uuid }}" aria-hidden="true">
-                                                <div class="modal-dialog modal-dialog-centered">
-                                                    <div class="modal-content">
-                                                        <div class="modal-header bg-danger text-white">
-                                                            <h5 class="modal-title"
-                                                                id="revisionModalLabel{{ $dep->uuid }}">Detail Revisi
-                                                            </h5>
-                                                            <button type="button" class="btn-close btn-close-white"
-                                                                data-bs-dismiss="modal" aria-label="Close"></button>
-                                                        </div>
-                                                        <div class="modal-body">
-                                                            <ul class="list-unstyled mb-0">
-                                                                <li><strong>Status:</strong> Revision</li>
-                                                                <li><strong>Catatan:</strong>
-                                                                    {{ $dep->catatan_spv ?? '-' }}</li>
-                                                            </ul>
-                                                        </div>
-                                                        <div class="modal-footer">
-                                                            <button type="button" class="btn btn-secondary btn-sm"
-                                                                data-bs-dismiss="modal">Tutup</button>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        @endif
-                                    </td>
+    @if ((string) $dep->status_produksi !== '1')
+        <span class="fw-bold text-success">Created</span>
+    @elseif ((string) $dep->status_spv === '1')
+        <span class="fw-bold text-success">Verified</span>
+    @elseif ((string) $dep->status_spv === '2')
+        <a href="javascript:void(0);"
+            data-bs-toggle="modal"
+            data-bs-target="#revisionModal{{ $dep->uuid }}"
+            class="badge bg-danger text-white text-decoration-none px-3 py-2">Revision</a>
+        <div class="modal fade" id="revisionModal{{ $dep->uuid }}" tabindex="-1"
+            aria-labelledby="revisionModalLabel{{ $dep->uuid }}" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header bg-danger text-white">
+                        <h5 class="modal-title" id="revisionModalLabel{{ $dep->uuid }}">Detail Revisi</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body text-start">
+                        <p class="mb-1"><strong>Status:</strong> Revision</p>
+                        <p class="mb-0"><strong>Catatan:</strong> {{ $dep->catatan_spv ?? '-' }}</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Tutup</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @else
+        <span class="fw-bold text-success">Approved</span>
+    @endif
+</td>
                                     <td class="text-center">
+                                        @if (auth()->check() && in_array((int) auth()->user()->type_user, [0, 3]) && (string) $dep->status_produksi !== '1' && !(bool) $dep->is_audit)
+                                            <form action="{{ route('kekuatan_magnet.setujui', $dep->uuid) }}" method="POST" class="d-inline">
+                                                @csrf
+                                                <button type="submit" class="btn btn-success btn-sm me-1"
+                                                    onclick="return confirm('Setujui data ini?')">
+                                                    <i class="bi bi-check-circle me-1"></i> Setujui
+                                                </button>
+                                            </form>
+                                        @endif
                                         <a href="{{ route('kekuatan_magnet.edit', $dep->uuid) }}"
                                             class="btn btn-warning btn-sm me-1">
                                             <i class="bi bi-pencil"></i> Update
                                         </a>
                                         @if (in_array($type_user, [0, 2, 8]))
                                             <div class="d-inline-flex gap-1">
-                                                <button type="button"
+                                                @if (
+    in_array((int) $type_user, [0, 2, 8]) &&
+    (string) $dep->status_produksi === '1' &&
+    (string) $dep->status_spv !== '1' &&
+    !(bool) $dep->is_audit
+)
+    <button type="button"
                                                     class="btn btn-primary btn-sm fw-bold shadow-sm js-open-verify"
                                                     data-url="{{ route('kekuatan_magnet.verification.update', $dep->uuid) }}"
                                                     data-status="{{ $dep->status_spv }}"
                                                     data-catatan="{{ $dep->catatan_spv }}" title="Verifikasi data ini">
                                                     <i class="bi bi-shield-check me-1"></i> Verifikasi
                                                 </button>
+@endif
 
                                                 <form action="{{ route('kekuatan_magnet.destroy', $dep->uuid) }}"
                                                     method="POST" class="d-inline js-delete-form">

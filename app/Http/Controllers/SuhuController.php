@@ -196,7 +196,7 @@ class SuhuController extends Controller
         $data['nama_produksi'] = session()->has('selected_produksi')
             ? \App\Models\User::where('uuid', session('selected_produksi'))->first()->name
             : null;
-        $data['status_produksi'] = "1";
+        $data['status_produksi'] = "0";
         $data['status_spv'] = "0";
 
 
@@ -349,7 +349,7 @@ class SuhuController extends Controller
 
         // Redirect kembali ke halaman & filter sebelumnya
         return redirect()
-            ->route('suhu.verification', $query)
+            ->route('suhu.index', $query)
             ->with('success', 'Status verifikasi berhasil diperbarui.');
     }
 
@@ -400,7 +400,7 @@ class SuhuController extends Controller
 
         if ($request->status_spv == 1) {
 
-            return back()->with(
+            return redirect()->route('suhu.index')->with(
                 'success',
                 "{$jumlah} data berhasil diverifikasi dari " .
                     \Carbon\Carbon::parse($dateStart)->format('d-m-Y') .
@@ -410,7 +410,7 @@ class SuhuController extends Controller
             );
         }
 
-        return back()->with(
+        return redirect()->route('suhu.index')->with(
             'success',
             "{$jumlah} data berhasil dikembalikan untuk revisi dari " .
                 \Carbon\Carbon::parse($dateStart)->format('d-m-Y') .

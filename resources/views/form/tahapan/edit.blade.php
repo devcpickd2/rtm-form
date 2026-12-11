@@ -412,7 +412,7 @@
                             <i class="bi bi-save"></i> Update
                         </button>
 
-                        <a href="{{ route('tahapan.index') }}" class="btn btn-secondary">
+                        <a href="{{ route('tahapan.index') }}" class="btn btn-secondary mr-1">
                             <i class="bi bi-arrow-left"></i> Kembali
                         </a>
                     </div>

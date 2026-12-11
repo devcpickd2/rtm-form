@@ -58,7 +58,7 @@
                     </div>
                 </div>
 
-                {{-- Filter, Reset, dan Multiple Verification --}}
+                {{-- Filter dan Reset --}}
                 <form id="filterForm" method="GET" action="{{ route('suhu.index') }}"
                     class="d-flex flex-wrap align-items-center gap-2 mb-3 p-2 border rounded bg-light shadow-sm">
 
@@ -113,78 +113,6 @@
                         dateInput.addEventListener('change', filterTable);
                     });
                 </script>
-
-                {{-- ================= MODAL: VERIFIKASI RENTANG TANGGAL (BULK) ================= --}}
-                <div class="modal fade" id="verifikasiTanggalModal" tabindex="-1"
-                    aria-labelledby="verifikasiTanggalModalLabel" aria-hidden="true">
-                    <div class="modal-dialog modal-dialog-centered modal-md">
-                        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
-                            <div class="modal-header border-0 px-4 py-3 bg-danger-gradient">
-                                <div>
-                                    <h5 class="modal-title text-white fw-bold mb-1" id="verifikasiTanggalModalLabel">
-                                        <i class="bi bi-calendar-check me-2"></i>
-                                        Multiple Verification
-                                    </h5>
-                                    <small class="text-white-50">Verifikasi seluruh data suhu sekaligus</small>
-                                </div>
-                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
-                                    aria-label="Close"></button>
-                            </div>
-                            <form method="POST" action="{{ route('suhu.verification.bulk') }}" id="bulkVerificationForm">
-                                @csrf
-                                @method('PUT')
-                                <div class="modal-body px-4 py-4">
-                                    <div class="alert alert-light border rounded-3 mb-4">
-                                        <div class="d-flex align-items-start">
-                                            <i class="bi bi-info-circle-fill text-primary me-2 mt-1"></i>
-                                            <div class="small">
-                                                Pilih rentang tanggal dan status verifikasi.
-                                                Semua data yang berada dalam rentang tersebut akan diproses sekaligus.
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="row g-3 mb-4">
-                                        <div class="col-md-6">
-                                            <label for="bulk_date_start" class="form-label fw-semibold">
-                                                <i class="bi bi-calendar-event me-1 text-danger"></i> Tanggal Mulai
-                                            </label>
-                                            <input type="date" name="date_start" id="bulk_date_start"
-                                                class="form-control form-control-lg" required>
-                                        </div>
-                                        <div class="col-md-6">
-                                            <label for="bulk_date_end" class="form-label fw-semibold">
-                                                <i class="bi bi-calendar-event me-1 text-danger"></i> Tanggal Sampai
-                                            </label>
-                                            <input type="date" name="date_end" id="bulk_date_end"
-                                                class="form-control form-control-lg" required>
-                                        </div>
-                                    </div>
-                                    <div class="mb-2">
-                                        <label for="bulk_status_spv" class="form-label fw-semibold mb-2">
-                                            <i class="bi bi-shield-check me-1 text-danger"></i> Status Verifikasi
-                                        </label>
-                                        <select name="status_spv" id="bulk_status_spv" class="form-select glass-select"
-                                            required>
-                                            <option value="" selected disabled>-- Pilih Status Verifikasi --</option>
-                                            <option value="1">✓ Verified — Disetujui</option>
-                                            <option value="2">✕ Revision — Perlu Perbaikan</option>
-                                        </select>
-                                    </div>
-                                </div>
-                                <div class="modal-footer border-0 bg-light px-4 py-3">
-                                    <button type="button" class="btn btn-outline-secondary px-4"
-                                        data-bs-dismiss="modal">
-                                        <i class="bi bi-x-lg me-1"></i> Batal
-                                    </button>
-                                    <button type="submit" class="btn btn-danger fw-semibold px-4"
-                                        id="btnBulkVerification">
-                                        <i class="bi bi-check-circle me-1"></i> Verifikasi
-                                    </button>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
-                </div>
 
                 {{-- Tambahkan table-responsive agar tabel tidak keluar border --}}
                 <div class="table-responsive">

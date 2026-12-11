@@ -7,7 +7,14 @@ if (!function_exists('registerFormRoutes')) {
     function registerFormRoutes(string $prefix, string $controller): void
     {
         // ROUTE KHUSUS HARUS DIDAFTARKAN DULU
-        Route::prefix($prefix)->name("$prefix.")->group(function () use ($controller) {
+        Route::prefix($prefix)->name("$prefix.")->group(function () use ($controller, $prefix) {
+
+            // Persetujuan Produksi untuk modul yang memiliki status_produksi.
+            if (\App\Http\Controllers\ApprovalProduksiController::supports($prefix)) {
+                Route::post('setujui/{uuid}', [\App\Http\Controllers\ApprovalProduksiController::class, 'approve'])
+                    ->defaults('module', $prefix)
+                    ->name('setujui');
+            }
 
             if (method_exists($controller, 'verification')) {
                 Route::get('verification', [$controller, 'verification'])
@@ -15,7 +22,18 @@ if (!function_exists('registerFormRoutes')) {
             }
 
             if (method_exists($controller, 'updateVerification')) {
+                // Bulk route must be registered before verification/{uuid}.
+                Route::put('verification/bulk', [\App\Http\Controllers\BulkVerificationController::class, 'update'])
+                    ->defaults('module', $prefix)
+                    ->middleware('auth')
+                    ->name('verification.bulk');
+
                 Route::put('verification/{uuid}', [$controller, 'updateVerification'])
+                    ->defaults('module', $prefix)
+                    ->middleware([
+                        'auth',
+                        \App\Http\Middleware\EnsureProductionApproved::class,
+                    ])
                     ->name('verification.update');
             }
 

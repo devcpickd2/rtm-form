@@ -115,7 +115,7 @@ class SortasiController extends Controller
 
         $data['username']        = $username;
         $data['nama_produksi']   = $nama_produksi;
-        $data['status_produksi'] = "1";
+        $data['status_produksi'] = "0";
         $data['status_spv']      = "0";
 
         $sortasi = Sortasi::create($data);
@@ -232,7 +232,7 @@ class SortasiController extends Controller
         $sortasi->save();
 
         // Redirect kembali dengan pesan sukses
-        return redirect()->route('sortasi.verification')
+        return redirect()->route('sortasi.index')
             ->with('success', 'Status verifikasi berhasil diperbarui.');
     }
 

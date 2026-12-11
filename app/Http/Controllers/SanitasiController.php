@@ -166,7 +166,7 @@ class SanitasiController extends Controller
             ? User::where('uuid', session('selected_produksi'))->value('name')
             : null;
 
-        $data['status_produksi'] = "1";
+        $data['status_produksi'] = "0";
         $data['status_spv'] = "0";
 
         $sanitasi = Sanitasi::create($data);
@@ -338,7 +338,7 @@ class SanitasiController extends Controller
         }
 
         return redirect()
-            ->route('sanitasi.verification', $query)
+            ->route('sanitasi.index', $query)
             ->with('success', 'Status verifikasi berhasil diperbarui.');
     }
 

@@ -138,7 +138,7 @@ class MesinController extends Controller
             'shift'              => $request->shift,
             'username'           => $username,
             'nama_produksi'      => $nama_produksi,
-            'status_produksi'    => '1',
+            'status_produksi'    => '0',
             'status_spv'         => '0',
             'tindakan_perbaikan' => $request->tindakan_perbaikan,
             'keterangan'         => $request->keterangan,
@@ -278,7 +278,7 @@ class MesinController extends Controller
         $mesin->save();
 
         // Redirect kembali dengan pesan sukses
-        return redirect()->route('mesin.verification')
+        return redirect()->route('mesin.index')
             ->with('success', 'Status verifikasi berhasil diperbarui.');
     }
 

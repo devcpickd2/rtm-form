@@ -240,7 +240,7 @@ class ReturController extends Controller
         $retur->save();
 
         // Redirect kembali dengan pesan sukses
-        return redirect()->route('retur.verification')
+        return redirect()->route('retur.index')
             ->with('success', 'Status verifikasi berhasil diperbarui.');
     }
 

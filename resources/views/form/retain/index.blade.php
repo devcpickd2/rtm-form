@@ -10,6 +10,8 @@
     $type_user = $user->type_user;
 @endphp
 @section('content')
+    @include('form.partials.multiple-verification', ['module' => 'retain'])
+
     <div class="container-fluid py-0">
         {{-- Alert sukses --}}
         @if (session('success'))
@@ -32,7 +34,7 @@
                                     <i class="bi bi-clipboard-check"></i>Data Audit
                             </a>
                         
-                            <a href="{{ route('retain.recyclebin') }}" class="btn btn-secondary">
+                            <a href="{{ route('retain.recyclebin') }}" class="btn btn-secondary mr-1">
                                 <i class="bi bi-trash"></i> Recycle Bin
                             </a>
                         @endif

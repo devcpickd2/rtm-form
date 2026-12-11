@@ -95,7 +95,7 @@
                             </button>
 
                             <a href="{{ route('estafet.index') }}"
-                               class="btn btn-secondary">
+                               class="btn btn-secondary mr-1">
                                 ⬅ Kembali
                             </a>
                         </div>

@@ -12,28 +12,55 @@ use Illuminate\Support\Facades\DB;
 class TraceabilityService
 {
     /**
-     * Cache daftar kolom tabel agar tidak terus membaca struktur database.
+     * Cache kolom tabel.
      */
     private array $columnCache = [];
 
     /**
-     * Pencarian data lintas modul.
+     * Alias kolom kode produksi.
      */
+    private array $productionCodeColumns = [
+        'kode_produksi',
+        'production_code',
+        'production_number',
+    ];
+
+    /**
+     * Alias kolom nama produk.
+     */
+    private array $productColumns = [
+        'nama_produk',
+        'product',
+        'product_name',
+        'jenis_produk',
+        'nama_bahan',
+        'saus',
+        'nama_premix',
+        'description',
+    ];
 
     /**
      * Pencarian data lintas modul.
-     * Setiap modul memiliki pagination masing-masing.
      */
     public function search(array $filters): \Illuminate\Support\Collection
     {
-        $keyword  = trim($filters['keyword'] ?? '');
-        $dateFrom = $filters['date_from'] ?? null;
-        $dateTo   = $filters['date_to'] ?? null;
+        $mode = ($filters['mode'] ?? 'actual') === 'audit'
+            ? 'audit'
+            : 'actual';
 
-        $perPage = 5;
+        $product = trim($filters['product'] ?? '');
+        $productionCode = trim($filters['production_code'] ?? '');
+        $keyword = trim($filters['keyword'] ?? '');
+
+        $date = $filters['date'] ?? null;
+        $dateFrom = $filters['date_from'] ?? null;
+        $dateTo = $filters['date_to'] ?? null;
 
         $hasFilter = (
+            $product !== '' ||
+            $productionCode !== '' ||
             $keyword !== '' ||
+            !empty($date) ||
             !empty($dateFrom) ||
             !empty($dateTo)
         );
@@ -43,7 +70,6 @@ class TraceabilityService
         }
 
         $modules = config('traceability.modules', []);
-
         $groupedResults = collect();
 
         foreach ($modules as $moduleKey => $moduleConfig) {
@@ -67,8 +93,17 @@ class TraceabilityService
             }
 
             /*
-         * Kolom tanggal.
-         */
+             * Wajib memiliki kolom is_audit.
+             * Tabel tanpa kolom ini tidak dimasukkan agar data
+             * aktual dan audit tidak tercampur.
+             */
+            if (!in_array('is_audit', $availableColumns, true)) {
+                continue;
+            }
+
+            /*
+             * Kolom tanggal.
+             */
             $configuredDateColumn = $moduleConfig['date_column'] ?? null;
 
             $dateColumn = (
@@ -76,84 +111,130 @@ class TraceabilityService
                 in_array($configuredDateColumn, $availableColumns, true)
             ) ? $configuredDateColumn : null;
 
-            /*
-         * Jika menggunakan filter tanggal,
-         * modul harus memiliki kolom tanggal.
-         */
-            if ((!empty($dateFrom) || !empty($dateTo)) && !$dateColumn) {
+            if (
+                (!empty($date) || !empty($dateFrom) || !empty($dateTo))
+                && !$dateColumn
+            ) {
                 continue;
             }
 
             /*
-         * Kolom pencarian.
-         */
+             * Kolom pencarian yang tersedia pada tabel.
+             */
             $configuredSearchColumns = $moduleConfig['search_columns'] ?? [];
 
             $searchColumns = array_values(array_filter(
                 $configuredSearchColumns,
-                fn($column) => in_array($column, $availableColumns, true)
+                fn ($column) => in_array($column, $availableColumns, true)
             ));
 
-            if ($keyword !== '' && empty($searchColumns)) {
+            $productSearchColumns = array_values(array_intersect(
+                $searchColumns,
+                $this->productColumns
+            ));
+
+            $codeSearchColumns = array_values(array_intersect(
+                $searchColumns,
+                $this->productionCodeColumns
+            ));
+
+            /*
+             * Kompatibilitas dengan pencarian keyword lama.
+             */
+            $legacySearchColumns = $searchColumns;
+
+            /*
+             * Jika filter produk/kode digunakan tetapi modul
+             * tidak mempunyai kolom pencarian yang sesuai,
+             * lewati modul tersebut.
+             */
+            if ($product !== '' && empty($productSearchColumns)) {
+                continue;
+            }
+
+            if ($productionCode !== '' && empty($codeSearchColumns)) {
+                continue;
+            }
+
+            if ($keyword !== '' && empty($legacySearchColumns)) {
                 continue;
             }
 
             $query = $model->newQuery();
 
             /*
-         * Filter tanggal mulai.
-         */
+             * Filter mode:
+             * actual = is_audit 0 atau NULL
+             * audit  = is_audit 1
+             */
+            if ($mode === 'audit') {
+                $query->where('is_audit', true);
+            } else {
+                $query->where(function ($q) {
+                    $q->where('is_audit', false)
+                      ->orWhereNull('is_audit');
+                });
+            }
+
+            /*
+             * Filter nama produk.
+             * Setiap kata harus ditemukan pada salah satu kolom produk.
+             */
+            if ($product !== '') {
+                $this->applyTokenSearch(
+                    $query,
+                    $productSearchColumns,
+                    $product
+                );
+            }
+
+            /*
+             * Filter kode produksi.
+             */
+            if ($productionCode !== '') {
+                $this->applyTokenSearch(
+                    $query,
+                    $codeSearchColumns,
+                    $productionCode
+                );
+            }
+
+            /*
+             * Pencarian keyword versi sebelumnya.
+             */
+            if ($keyword !== '') {
+                $this->applyTokenSearch(
+                    $query,
+                    $legacySearchColumns,
+                    $keyword
+                );
+            }
+
+            /*
+             * Filter tanggal tunggal.
+             */
+            if ($dateColumn && $date) {
+                $query->whereDate($dateColumn, $date);
+            }
+
+            /*
+             * Kompatibilitas filter rentang tanggal lama.
+             */
             if ($dateColumn && $dateFrom) {
                 $query->whereDate($dateColumn, '>=', $dateFrom);
             }
 
-            /*
-         * Filter tanggal sampai.
-         */
             if ($dateColumn && $dateTo) {
                 $query->whereDate($dateColumn, '<=', $dateTo);
             }
 
             /*
-         * Pencarian keyword.
-         * Setiap kata harus ditemukan pada minimal satu kolom.
-         */
-            if ($keyword !== '') {
-
-                $tokens = preg_split('/\s+/', $keyword, -1, PREG_SPLIT_NO_EMPTY);
-
-                foreach ($tokens as $token) {
-
-                    $query->where(function ($subQuery) use ($searchColumns, $token) {
-
-                        foreach ($searchColumns as $index => $column) {
-
-                            $method = $index === 0 ? 'where' : 'orWhere';
-
-                            $subQuery->{$method}(
-                                $column,
-                                'LIKE',
-                                '%' . $token . '%'
-                            );
-                        }
-                    });
-                }
-            }
-
-            /*
-         * Hitung total data khusus modul ini.
-         */
-            /* $moduleTotal = (clone $query)->count();
-
-            if ($moduleTotal === 0) {
-                continue;
-            }*/
-
-            /*
-         * Kolom yang digunakan untuk menampilkan hasil.
-         */
+             * Kolom yang digunakan untuk menampilkan hasil.
+             */
             $displayCandidates = [
                 'nama_produk',
+                'product',
+                'product_name',
                 'jenis_produk',
                 'nama_bahan',
                 'saus',
@@ -161,22 +242,22 @@ class TraceabilityService
                 'description',
                 'kode_produksi',
                 'production_code',
+                'production_number',
                 'username',
                 'created_at',
             ];
 
-            $selectColumns = array_unique(array_merge(
+            $selectColumns = array_values(array_unique(array_merge(
                 [$primaryKey],
+                ['is_audit'],
                 $searchColumns,
                 $dateColumn ? [$dateColumn] : [],
                 array_intersect($displayCandidates, $availableColumns)
-            ));
-
-            $selectColumns = array_values(array_unique($selectColumns));
+            )));
 
             /*
-         * Urutkan data terbaru terlebih dahulu.
-         */
+             * Urutkan data terbaru terlebih dahulu.
+             */
             if ($dateColumn) {
                 $query->orderByDesc($dateColumn);
             } elseif (in_array('created_at', $availableColumns, true)) {
@@ -186,94 +267,76 @@ class TraceabilityService
             }
 
             /*
-         * Pagination independen untuk setiap modul.
-         */
+             * Pagination independen per modul.
+             */
             $pageName = 'page_' . $moduleKey;
 
-            $paginator = $query->paginate($perPage, $selectColumns, $pageName);
+            $paginator = $query->paginate(
+                5,
+                $selectColumns,
+                $pageName
+            );
 
-            // Gunakan total bawaan paginator, tidak perlu query COUNT tambahan
             $moduleTotal = $paginator->total();
 
             if ($moduleTotal === 0) {
                 continue;
             }
 
-            // Pertahankan seluruh filter dan nomor halaman modul lainnya
             $paginator->appends(request()->except($pageName));
-
-            // Setelah reload, arahkan browser kembali ke card yang dipilih
             $paginator->fragment('trace-card-' . $moduleKey);
 
-            /*
-         * Label modul.
-         */
             $moduleLabel = $moduleConfig['label']
                 ?? ucwords(str_replace('_', ' ', $moduleKey));
 
             /*
-         * Format hasil untuk kebutuhan Blade.
-         */
+             * Format hasil untuk Blade.
+             */
             $formattedRecords = $paginator->getCollection()->map(
                 function ($record) use (
                     $primaryKey,
                     $moduleKey,
                     $moduleLabel,
-                    $dateColumn
+                    $dateColumn,
+                    $mode
                 ) {
-
                     $recordData = $record->getAttributes();
 
-                    $product = $this->firstAvailableValue($recordData, [
-                        'nama_produk',
-                        'jenis_produk',
-                        'nama_bahan',
-                        'saus',
-                        'nama_premix',
-                        'description',
-                    ]);
+                    $productValue = $this->firstAvailableValue(
+                        $recordData,
+                        $this->productColumns
+                    );
 
-                    $productionCode = $this->firstAvailableValue($recordData, [
-                        'kode_produksi',
-                        'production_code',
-                    ]);
+                    $productionCodeValue = $this->firstAvailableValue(
+                        $recordData,
+                        $this->productionCodeColumns
+                    );
 
                     $recordDate = $dateColumn
                         ? ($recordData[$dateColumn] ?? null)
                         : null;
 
+                    $detailUrl = route('traceability.detail', [
+                        'module' => $moduleKey,
+                        'id' => $recordData[$primaryKey],
+                    ]) . '?mode=' . $mode;
+
                     return [
                         'id' => $recordData[$primaryKey] ?? null,
-
                         'module' => $moduleKey,
-
                         'module_label' => $moduleLabel,
-
                         'date' => $recordDate,
-
-                        'product' => $product,
-
-                        'production_code' => $productionCode,
-
+                        'product' => $productValue,
+                        'production_code' => $productionCodeValue,
                         'username' => $recordData['username'] ?? null,
-
-                        'detail_url' => route('traceability.detail', [
-                            'module' => $moduleKey,
-                            'id' => $recordData[$primaryKey],
-                        ]),
+                        'is_audit' => (bool) ($recordData['is_audit'] ?? false),
+                        'detail_url' => $detailUrl,
                     ];
                 }
             );
 
-            /*
-         * Pasang hasil yang sudah diformat
-         * kembali ke paginator.
-         */
             $paginator->setCollection($formattedRecords);
 
-            /*
-         * Simpan berdasarkan modul.
-         */
             $groupedResults->put($moduleKey, [
                 'module' => $moduleKey,
                 'label' => $moduleLabel,
@@ -286,32 +349,89 @@ class TraceabilityService
     }
 
     /**
-     * Mengambil detail data dari modul tertentu.
+     * Mengambil detail sesuai modul dan mode.
      */
-    public function getFormDetails(string $moduleKey, string $id): array
-    {
+    public function getFormDetails(
+        string $moduleKey,
+        string $id,
+        string $mode = 'actual'
+    ): array {
         $modules = config('traceability.modules', []);
 
         if (!isset($modules[$moduleKey])) {
-            throw new InvalidArgumentException('Modul Traceability tidak ditemukan.');
+            throw new InvalidArgumentException(
+                'Modul Traceability tidak ditemukan.'
+            );
         }
 
         $modelClass = $modules[$moduleKey]['model'] ?? null;
 
         if (!$modelClass || !class_exists($modelClass)) {
-            throw new InvalidArgumentException('Model Traceability tidak tersedia.');
+            throw new InvalidArgumentException(
+                'Model Traceability tidak tersedia.'
+            );
         }
 
         /** @var Model $model */
         $model = new $modelClass();
 
-        $record = $model->newQuery()->findOrFail($id);
+        $table = $model->getTable();
+        $availableColumns = $this->getTableColumns($table);
+
+        if (!in_array('is_audit', $availableColumns, true)) {
+            throw new InvalidArgumentException(
+                'Modul ini belum mendukung Traceability Audit.'
+            );
+        }
+
+        $query = $model->newQuery();
+
+        if ($mode === 'audit') {
+            $query->where('is_audit', true);
+        } else {
+            $query->where(function ($q) {
+                $q->where('is_audit', false)
+                  ->orWhereNull('is_audit');
+            });
+        }
+
+        $record = $query->findOrFail($id);
 
         return $record->toArray();
     }
 
     /**
-     * Mengambil daftar kolom tabel dan menyimpannya dalam cache service.
+     * Terapkan pencarian per kata.
+     */
+    private function applyTokenSearch(
+        $query,
+        array $columns,
+        string $keyword
+    ): void {
+        $tokens = preg_split(
+            '/\s+/',
+            trim($keyword),
+            -1,
+            PREG_SPLIT_NO_EMPTY
+        );
+
+        foreach ($tokens as $token) {
+            $query->where(function ($subQuery) use ($columns, $token) {
+                foreach ($columns as $index => $column) {
+                    $method = $index === 0 ? 'where' : 'orWhere';
+
+                    $subQuery->{$method}(
+                        $column,
+                        'LIKE',
+                        '%' . $token . '%'
+                    );
+                }
+            });
+        }
+    }
+
+    /**
+     * Mengambil daftar kolom tabel dan menyimpannya dalam cache.
      */
     private function getTableColumns(string $table): array
     {
@@ -323,10 +443,12 @@ class TraceabilityService
     }
 
     /**
-     * Mengambil nilai pertama yang tersedia dan tidak kosong.
+     * Mengambil nilai pertama yang tersedia.
      */
-    private function firstAvailableValue(array $data, array $columns): ?string
-    {
+    private function firstAvailableValue(
+        array $data,
+        array $columns
+    ): ?string {
         foreach ($columns as $column) {
             $value = $data[$column] ?? null;
 

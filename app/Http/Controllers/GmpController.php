@@ -98,7 +98,7 @@ class GmpController extends Controller
         $data['nama_produksi'] = session()->has('selected_produksi')
             ? User::where('uuid', session('selected_produksi'))->first()->name
             : null;
-        $data['status_produksi'] = "1";
+        $data['status_produksi'] = "0";
         $data['status_spv'] = "0";
 
         $areas = ['noodle_rice', 'cooking', 'packing'];
@@ -211,7 +211,7 @@ class GmpController extends Controller
         }
 
         return redirect()
-            ->route('gmp.verification', $query)
+            ->route('gmp.index', $query)
             ->with('success', 'Status verifikasi berhasil diperbarui.');
     }
 

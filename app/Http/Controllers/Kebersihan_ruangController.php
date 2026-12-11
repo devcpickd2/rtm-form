@@ -94,7 +94,7 @@ class Kebersihan_ruangController extends Controller
         $data['nama_produksi']    = session()->has('selected_produksi')
             ? \App\Models\User::where('uuid', session('selected_produksi'))->first()->name
             : null;
-        $data['status_produksi']  = "1";
+        $data['status_produksi']  = "0";
         $data['status_spv']       = "0";
 
         $areas = [
@@ -235,7 +235,7 @@ class Kebersihan_ruangController extends Controller
         }
 
         return redirect()
-            ->route('kebersihan_ruang.verification', $query)
+            ->route('kebersihan_ruang.index', $query)
             ->with('success', 'Status verifikasi berhasil diperbarui.');
     }
 

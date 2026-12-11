@@ -139,7 +139,7 @@ class Verifikasi_magnetController extends Controller
             ? User::where('uuid', session('selected_produksi'))->value('name')
             : null;
 
-        $data['status_produksi'] = "1";
+        $data['status_produksi'] = "0";
         $data['status_spv'] = "0";
 
         $verifikasi_magnet = Verifikasi_magnet::create($data);
@@ -271,7 +271,7 @@ class Verifikasi_magnetController extends Controller
         $verifikasi_magnet->save();
 
         // Redirect kembali dengan pesan sukses
-        return redirect()->route('verifikasi_magnet.verification')
+        return redirect()->route('verifikasi_magnet.index')
             ->with('success', 'Status Verifikasi berhasil diperbarui.');
     }
 

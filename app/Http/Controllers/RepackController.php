@@ -144,7 +144,7 @@ class RepackController extends Controller
 
         $data['username']        = $username;
         $data['nama_produksi']   = $nama_produksi;
-        $data['status_produksi'] = "1";
+        $data['status_produksi'] = "0";
         $data['status_spv']      = "0";
 
         $repack = Repack::create($data);
@@ -278,7 +278,7 @@ class RepackController extends Controller
         $repack->save();
 
         // Redirect kembali dengan pesan sukses
-        return redirect()->route('repack.verification')
+        return redirect()->route('repack.index')
             ->with('success', 'Status verifikasi berhasil diperbarui.');
     }
 

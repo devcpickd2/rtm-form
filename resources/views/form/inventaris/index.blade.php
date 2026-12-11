@@ -45,7 +45,7 @@
                                 <i class="bi bi-clipboard-check"></i> Data Audit
                             </a>
 
-                            <a href="{{ route('inventaris.recyclebin') }}" class="btn btn-secondary">
+                            <a href="{{ route('inventaris.recyclebin') }}" class="btn btn-secondary mr-1">
                                 <i class="bi bi-trash"></i> Recycle Bin
                             </a>
                         @endif

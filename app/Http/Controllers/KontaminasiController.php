@@ -142,7 +142,7 @@ class KontaminasiController extends Controller
             ? User::where('uuid', session('selected_produksi'))->value('name')
             : null;
 
-        $data['status_produksi'] = "1";
+        $data['status_produksi'] = "0";
         $data['status_spv'] = "0";
 
         $kontaminasi = Kontaminasi::create($data);
@@ -286,7 +286,7 @@ class KontaminasiController extends Controller
         $kontaminasi->save();
 
         // Redirect kembali dengan pesan sukses
-        return redirect()->route('kontaminasi.verification')
+        return redirect()->route('kontaminasi.index')
             ->with('success', 'Status verifikasi berhasil diperbarui.');
     }
 

@@ -1,6 +1,8 @@
 @extends('layouts.app')
 
 @section('content')
+    @include('form.partials.multiple-verification', ['module' => 'submission'])
+
 <div class="container-fluid py-0">
     {{-- Alert sukses --}}
     @if(session('success'))

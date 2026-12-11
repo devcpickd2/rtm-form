@@ -127,7 +127,7 @@ class ThawingController extends Controller
 
         $data['username']      = $username;
         $data['nama_produksi'] = $nama_produksi;
-        $data['status_produksi'] = "1";
+        $data['status_produksi'] = "0";
         $data['status_spv'] = "0";
 
         $thawing = Thawing::create($data);
@@ -260,7 +260,7 @@ class ThawingController extends Controller
 
         // Redirect kembali ke halaman & filter sebelumnya
         return redirect()
-            ->route('thawing.verification', $query)
+            ->route('thawing.index', $query)
             ->with('success', 'Status verifikasi berhasil diperbarui.');
     }
 

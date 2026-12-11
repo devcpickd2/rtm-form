@@ -64,7 +64,7 @@
 
                         <div class="d-flex justify-content-between">
                             <button type="submit" class="btn btn-warning text-white">✏ Update</button>
-                            <a href="{{ route('pendukung.index') }}" class="btn btn-secondary">⬅ Kembali</a>
+                            <a href="{{ route('pendukung.index') }}" class="btn btn-secondary mr-1">⬅ Kembali</a>
                         </div>
 
                     </form>

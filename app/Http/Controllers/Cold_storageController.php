@@ -202,7 +202,7 @@ class Cold_storageController extends Controller
         $cold_storage->save();
 
         // Redirect kembali dengan pesan sukses
-        return redirect()->route('cold_storage.verification')
+        return redirect()->route('cold_storage.index')
             ->with('success', 'Status verifikasi berhasil diperbarui.');
     }
 

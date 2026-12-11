@@ -108,7 +108,7 @@ class SteamerController extends Controller
         $data = $request->only(['date', 'shift', 'nama_produk', 'catatan']);
         $data['username']        = $username;
         $data['nama_produksi']   = $nama_produksi;
-        $data['status_produksi'] = "1";
+        $data['status_produksi'] = "0";
         $data['status_spv']      = "0";
         $data['steaming'] = json_encode($request->input('steaming', []), JSON_UNESCAPED_UNICODE);
         $data['catatan'] = json_encode($request->input('catatan', []), JSON_UNESCAPED_UNICODE);
@@ -245,7 +245,7 @@ class SteamerController extends Controller
         $steamer->save();
 
         // Redirect kembali dengan pesan sukses
-        return redirect()->route('steamer.verification')
+        return redirect()->route('steamer.index')
             ->with('success', 'Status verifikasi berhasil diperbarui.');
     }
 

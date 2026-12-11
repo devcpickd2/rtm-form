@@ -108,7 +108,7 @@ class GramasiController extends Controller
         $data['nama_produksi'] = session()->has('selected_produksi')
             ? \App\Models\User::where('uuid', session('selected_produksi'))->first()->name
             : null;
-        $data['status_produksi'] = "1";
+        $data['status_produksi'] = "0";
         $data['status_spv'] = "0";
 
         // Ambil input gramasi topping
@@ -272,7 +272,7 @@ class GramasiController extends Controller
         $gramasi->save();
 
         // Redirect kembali dengan pesan sukses
-        return redirect()->route('gramasi.verification')
+        return redirect()->route('gramasi.index')
             ->with('success', 'Status verifikasi berhasil diperbarui.');
     }
 

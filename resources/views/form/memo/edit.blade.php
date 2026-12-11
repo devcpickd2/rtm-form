@@ -128,7 +128,7 @@
                             <i class="bi bi-save"></i> Update
                         </button>
 
-                        <a href="{{ route($isAudit ? 'memo.audit' : 'memo.index') }}" class="btn btn-secondary">
+                        <a href="{{ route($isAudit ? 'memo.audit' : 'memo.index') }}" class="btn btn-secondary mr-1">
                             <i class="bi bi-arrow-left"></i> Kembali
                         </a>
                     </div>

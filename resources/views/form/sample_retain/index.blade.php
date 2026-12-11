@@ -10,6 +10,8 @@
     $type_user = $user->type_user;
 @endphp
 @section('content')
+    @include('form.partials.multiple-verification', ['module' => 'sample_retain'])
+
     <div class="container-fluid py-0">
         {{-- Alert sukses --}}
         @if (session('success'))

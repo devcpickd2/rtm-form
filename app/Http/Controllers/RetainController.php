@@ -239,7 +239,7 @@ class RetainController extends Controller
         $retain->save();
 
         // Redirect kembali dengan pesan sukses
-        return redirect()->route('retain.verification')
+        return redirect()->route('retain.index')
             ->with('success', 'Status verifikasi berhasil diperbarui.');
     }
 

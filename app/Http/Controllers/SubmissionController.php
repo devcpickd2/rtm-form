@@ -169,7 +169,7 @@ public function updateVerification(Request $request, $uuid)
     $submission->save();
 
     // Redirect kembali dengan pesan sukses
-    return redirect()->route('submission.verification')
+    return redirect()->route('submission.index')
     ->with('success', 'Status verifikasi berhasil diperbarui.');
 }
 

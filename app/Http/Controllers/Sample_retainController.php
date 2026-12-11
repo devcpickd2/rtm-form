@@ -203,7 +203,7 @@ class Sample_retainController extends Controller
         $sample_retain->save();
 
         // Redirect kembali dengan pesan sukses
-        return redirect()->route('sample_retain.verification')
+        return redirect()->route('sample_retain.index')
             ->with('success', 'Status verifikasi berhasil diperbarui.');
     }
 

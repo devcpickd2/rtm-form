@@ -238,7 +238,7 @@ class Sample_bulananController extends Controller
         $sample_bulanan->save();
 
         // Redirect kembali dengan pesan sukses
-        return redirect()->route('sample_bulanan.verification')
+        return redirect()->route('sample_bulanan.index')
             ->with('success', 'Status verifikasi berhasil diperbarui.');
     }
 

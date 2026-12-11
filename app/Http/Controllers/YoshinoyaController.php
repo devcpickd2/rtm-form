@@ -129,7 +129,7 @@ class YoshinoyaController extends Controller
 
         $data['username'] = $username;
         $data['nama_produksi'] = $nama_produksi;
-        $data['status_produksi'] = 1;
+        $data['status_produksi'] = 0;
         $data['status_spv'] = 0;
 
         $yoshinoya = Yoshinoya::create($data);
@@ -247,7 +247,7 @@ class YoshinoyaController extends Controller
         $yoshinoya->save();
 
         // Redirect kembali dengan pesan sukses
-        return redirect()->route('yoshinoya.verification')
+        return redirect()->route('yoshinoya.index')
             ->with('success', 'Status verifikasi berhasil diperbarui.');
     }
 

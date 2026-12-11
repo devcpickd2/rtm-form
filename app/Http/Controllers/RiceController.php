@@ -114,7 +114,7 @@ class RiceController extends Controller
 
         $data['username']        = $username;
         $data['nama_produksi']   = $nama_produksi;
-        $data['status_produksi'] = "1";
+        $data['status_produksi'] = "0";
         $data['status_spv']      = "0";
 
         // simpan cooker
@@ -295,7 +295,7 @@ class RiceController extends Controller
         $rice->save();
 
         // Redirect kembali dengan pesan sukses
-        return redirect()->route('rice.verification')
+        return redirect()->route('rice.index')
             ->with('success', 'Status verifikasi berhasil diperbarui.');
     }
 

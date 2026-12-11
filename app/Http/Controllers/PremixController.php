@@ -122,7 +122,7 @@ class PremixController extends Controller
 
         $data['username']         = $username;
         $data['nama_produksi']    = $nama_produksi;
-        $data['status_produksi']  = '1';
+        $data['status_produksi']  = '0';
         $data['status_spv']       = '0';
 
         $premix = Premix::create($data);
@@ -234,7 +234,7 @@ class PremixController extends Controller
         $premix->save();
 
         // Redirect kembali dengan pesan sukses
-        return redirect()->route('premix.verification')
+        return redirect()->route('premix.index')
             ->with('success', 'Status verifikasi berhasil diperbarui.');
     }
 

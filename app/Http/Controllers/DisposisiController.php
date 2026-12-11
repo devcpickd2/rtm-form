@@ -123,7 +123,7 @@ class DisposisiController extends Controller
             ? \App\Models\User::where('uuid', session('selected_produksi'))->first()->name
             : null;
 
-        $data['status_produksi'] = "1";
+        $data['status_produksi'] = "0";
         $data['status_spv'] = "0";
 
         $disposisi = Disposisi::create($data);
@@ -234,7 +234,7 @@ class DisposisiController extends Controller
         $disposisi->save();
 
         // Redirect kembali dengan pesan sukses
-        return redirect()->route('disposisi.verification')
+        return redirect()->route('disposisi.index')
             ->with('success', 'Status verifikasi berhasil diperbarui.');
     }
 

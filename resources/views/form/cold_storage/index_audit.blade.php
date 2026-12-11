@@ -59,7 +59,7 @@
                         <i class="bi bi-filter me-1"></i>Filter
                     </button>
 
-                    <a href="{{ route('cold_storage.audit') }}" class="btn btn-secondary">
+                    <a href="{{ route('cold_storage.audit') }}" class="btn btn-secondary mr-1">
                         <i class="bi bi-arrow-counterclockwise me-1"></i>Reset
                     </a>
                 </form>
@@ -170,7 +170,7 @@
                                                         </div>
 
                                                         <div class="modal-footer">
-                                                            <button type="button" class="btn btn-secondary"
+                                                            <button type="button" class="btn btn-secondary mr-1"
                                                                 data-bs-dismiss="modal">
                                                                 Tutup
                                                             </button>

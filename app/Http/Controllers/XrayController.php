@@ -106,7 +106,7 @@ class XrayController extends Controller
         $data = $request->only(['date', 'shift', 'nama_produk', 'kode_produksi', 'no_program', 'catatan']);
         $data['username']        = $username;
         $data['nama_produksi']   = $nama_produksi;
-        $data['status_produksi'] = "1";
+        $data['status_produksi'] = "0";
         $data['status_spv']      = "0";
         $data['pemeriksaan']     = json_encode($request->input('pemeriksaan', []), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 
@@ -238,7 +238,7 @@ class XrayController extends Controller
         $xray->save();
 
         // Redirect kembali dengan pesan sukses
-        return redirect()->route('xray.verification')
+        return redirect()->route('xray.index')
             ->with('success', 'Status verifikasi berhasil diperbarui.');
     }
 

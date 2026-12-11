@@ -120,7 +120,7 @@
 
                         <div class="d-flex justify-content-between">
                             <button type="submit" class="btn btn-primary">💾 Update</button>
-                            <a href="{{ route('user.index') }}" class="btn btn-secondary">⬅ Kembali</a>
+                            <a href="{{ route('user.index') }}" class="btn btn-secondary mr-1">⬅ Kembali</a>
                         </div>
 
                     </form>

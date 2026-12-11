@@ -107,7 +107,7 @@ class Kekuatan_magnetController extends Controller
 
         $data['username']         = $username;
         $data['nama_produksi']    = $nama_produksi;
-        $data['status_produksi']  = '1';
+        $data['status_produksi']  = '0';
         $data['status_spv']       = '0';
 
         $kekuatan_magnet = Kekuatan_magnet::create($data);
@@ -208,7 +208,7 @@ class Kekuatan_magnetController extends Controller
         $kekuatan_magnet->tgl_update_spv = now();
         $kekuatan_magnet->save();
 
-        return redirect()->route('kekuatan_magnet.verification')
+        return redirect()->route('kekuatan_magnet.index')
             ->with('success', 'Status Pemeriksaan Kekuatan Magnet Trap berhasil diperbarui.');
     }
 

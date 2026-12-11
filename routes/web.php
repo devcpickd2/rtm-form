@@ -95,7 +95,6 @@ Route::get('/thumbling/produk-by-date', [ThumblingController::class, 'getProdukB
 
 // Route::get('/cooking/export-pdf/{uuid}', [CookingController::class, 'exportPdf'])->name('cooking.exportPdf');
 
-Route::put('/suhu/verification/bulk', [SuhuController::class, 'bulkVerification'])->name('suhu.verification.bulk');
 
 // 🔹 Register all repetitive modules
 $modules = [

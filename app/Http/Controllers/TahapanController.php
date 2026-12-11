@@ -168,7 +168,7 @@ class TahapanController extends Controller
 
         $data['username'] = $username;
         $data['nama_produksi'] = $nama_produksi;
-        $data['status_produksi'] = "1";
+        $data['status_produksi'] = "0";
         $data['status_spv'] = "0";
 
         // Filter suhu_filling: hanya baris yang ada nama_bahan atau suhu
@@ -345,7 +345,7 @@ class TahapanController extends Controller
         $tahapan->save();
 
         // Redirect kembali dengan pesan sukses
-        return redirect()->route('tahapan.verification')
+        return redirect()->route('tahapan.index')
             ->with('success', 'Status verifikasi berhasil diperbarui.');
     }
 

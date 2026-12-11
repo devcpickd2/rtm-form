@@ -119,7 +119,7 @@ class ThermometerController extends Controller
             'catatan' => $request->catatan,
             'username' => $username,
             'nama_produksi' => $nama_produksi,
-            'status_produksi' => "1",
+            'status_produksi' => "0",
             'status_spv' => "0",
             'standar' => "0.0",
         ];
@@ -256,7 +256,7 @@ class ThermometerController extends Controller
 
         // Redirect kembali ke halaman & filter sebelumnya
         return redirect()
-            ->route('thermometer.verification', $query)
+            ->route('thermometer.index', $query)
             ->with('success', 'Status verifikasi berhasil diperbarui.');
     }
 

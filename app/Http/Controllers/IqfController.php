@@ -148,7 +148,7 @@ class IqfController extends Controller
             'nama_produksi' => session()->has('selected_produksi')
                 ? \App\Models\User::where('uuid', session('selected_produksi'))->first()->name
                 : null,
-            'status_produksi' => "1",
+            'status_produksi' => "0",
             'status_spv' => "0",
         ]);
 
@@ -306,7 +306,7 @@ class IqfController extends Controller
         $iqf->save();
 
         // Redirect kembali dengan pesan sukses
-        return redirect()->route('iqf.verification')
+        return redirect()->route('iqf.index')
             ->with('success', 'Status verifikasi berhasil diperbarui.');
     }
 

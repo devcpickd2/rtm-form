@@ -212,7 +212,7 @@ class PemusnahanController extends Controller
         $pemusnahan->save();
 
         // Redirect kembali dengan pesan sukses
-        return redirect()->route('pemusnahan.verification')
+        return redirect()->route('pemusnahan.index')
             ->with('success', 'Status verifikasi berhasil diperbarui.');
     }
 

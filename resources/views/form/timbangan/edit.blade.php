@@ -346,7 +346,7 @@
                         </button>
 
                         <a href="{{ $isAuditMode ? route('timbangan.audit') : route('timbangan.index') }}"
-                            class="btn btn-secondary">
+                            class="btn btn-secondary mr-1">
 
                             <i class="bi bi-arrow-left"></i>
                             Kembali

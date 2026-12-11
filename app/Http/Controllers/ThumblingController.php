@@ -147,7 +147,7 @@ class ThumblingController extends Controller
 
         $validated['username'] = $username;
         $validated['nama_produksi'] = $nama_produksi;
-        $validated['status_produksi'] = "1";
+        $validated['status_produksi'] = "0";
         $validated['status_spv'] = "0";
         $validated['tgl_update_produksi'] = now()->addHour();
 
@@ -326,7 +326,7 @@ class ThumblingController extends Controller
         $thumbling->tgl_update_spv = now();
         $thumbling->save();
 
-        return redirect()->route('thumbling.verification')->with('success', 'Status verifikasi berhasil diperbarui.');
+        return redirect()->route('thumbling.index')->with('success', 'Status verifikasi berhasil diperbarui.');
     }
 
     public function destroy($uuid)

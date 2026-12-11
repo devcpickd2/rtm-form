@@ -119,7 +119,7 @@ class MetalController extends Controller
             'catatan'        => $request->catatan,
             'username'       => $username,
             'nama_produksi'  => $nama_produksi,
-            'status_produksi' => "1",
+            'status_produksi' => "0",
             'status_spv'     => "0",
             'pemeriksaan'    => $pemeriksaan,
         ]);
@@ -249,7 +249,7 @@ class MetalController extends Controller
         $metal->save();
 
         // Redirect kembali dengan pesan sukses
-        return redirect()->route('metal.verification')
+        return redirect()->route('metal.index')
             ->with('success', 'Status verifikasi berhasil diperbarui.');
     }
 

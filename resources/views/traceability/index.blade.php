@@ -21,84 +21,103 @@
             </div>
         </div>
 
+
         {{-- PAGE HEADER --}}
         <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
-            <div>
-                <h3 class="font-weight-bold text-dark mb-1">
-                    <i class="fas fa-search text-primary mr-2"></i>
-                    Traceability
-                </h3>
+            <div class="d-flex align-items-center">
+                <div class="trace-header-icon mr-3">
+                    <i class="fas fa-route"></i>
+                </div>
+
+                <div>
+                    <h3 class="font-weight-bold text-dark mb-1">
+                        Traceability
+                    </h3>
+                    <small class="text-muted">
+                        Pencarian data verifikasi proses produksi
+                    </small>
+                </div>
+            </div>
+
+            <div class="trace-mode-switch mt-3 mt-md-0">
+                <a href="{{ route('traceability.index', [
+                    'mode' => 'actual',
+                    'product' => $filters['product'] ?? '',
+                    'production_code' => $filters['production_code'] ?? '',
+                    'date' => $filters['date'] ?? '',
+                ]) }}"
+                    class="trace-mode-button {{ $mode === 'actual' ? 'active' : '' }}">
+                    Data Aktual
+                </a>
+
+                <a href="{{ route('traceability.index', [
+                    'mode' => 'audit',
+                    'product' => $filters['product'] ?? '',
+                    'production_code' => $filters['production_code'] ?? '',
+                    'date' => $filters['date'] ?? '',
+                ]) }}"
+                    class="trace-mode-button {{ $mode === 'audit' ? 'active' : '' }}">
+                    Data Audit
+                </a>
             </div>
         </div>
 
         {{-- FILTER --}}
-        <div class="card border-0 shadow-sm mb-4">
+        <div class="card border-0 shadow-sm mb-4 trace-filter-card">
             <div class="card-body p-4">
 
-                <div class="d-flex align-items-center mb-3">
-                    <div class="filter-icon mr-3">
-                        <i class="fas fa-filter"></i>
-                    </div>
-                    <div>
-                        <h6 class="font-weight-bold mb-0">Filter Pencarian</h6>
-                        <small class="text-muted">
-                            Masukkan informasi untuk mencari data produksi.
-                        </small>
-                    </div>
-                </div>
-
                 <form method="GET" action="{{ route('traceability.index') }}">
+                    <input type="hidden" name="mode" value="{{ $mode }}">
+
                     <div class="form-row align-items-end">
 
-                        <div class="form-group col-lg-5 col-md-12">
-                            <label for="keyword" class="font-weight-semibold">
-                                Kata Kunci
+                        <div class="form-group col-lg-3 col-md-6">
+                            <label for="product" class="font-weight-semibold">
+                                Nama Produk
                             </label>
-                            <div class="input-group">
-                                <div class="input-group-prepend">
-                                    <span class="input-group-text bg-light">
-                                        <i class="fas fa-search text-muted"></i>
-                                    </span>
-                                </div>
-                                <input type="text" name="keyword" id="keyword" class="form-control"
-                                    value="{{ $filters['keyword'] ?? '' }}" placeholder="Kode produksi / nama produk...">
-                            </div>
+
+                            <input type="text" name="product" id="product" class="form-control"
+                                value="{{ $filters['product'] ?? '' }}" placeholder="Masukkan nama produk...">
                         </div>
 
-                        <div class="form-group col-lg-2 col-md-4">
-                            <label for="date_from" class="font-weight-semibold">
-                                Tanggal Mulai
+                        <div class="form-group col-lg-3 col-md-6">
+                            <label for="production_code" class="font-weight-semibold">
+                                Kode Produksi
                             </label>
-                            <input type="date" name="date_from" id="date_from" class="form-control"
-                                value="{{ $filters['date_from'] ?? '' }}">
+
+                            <input type="text" name="production_code" id="production_code" class="form-control"
+                                value="{{ $filters['production_code'] ?? '' }}" placeholder="Masukkan kode produksi...">
                         </div>
 
-                        <div class="form-group col-lg-2 col-md-4">
-                            <label for="date_to" class="font-weight-semibold">
-                                Tanggal Sampai
+                        <div class="form-group col-lg-3 col-md-6">
+                            <label for="date" class="font-weight-semibold">
+                                Tanggal
                             </label>
-                            <input type="date" name="date_to" id="date_to" class="form-control"
-                                value="{{ $filters['date_to'] ?? '' }}">
+
+                            <input type="date" name="date" id="date" class="form-control"
+                                value="{{ $filters['date'] ?? '' }}">
                         </div>
 
-                        <div class="form-group col-lg-3 col-md-12">
+                        <div class="form-group col-lg-3 col-md-6">
                             <div class="d-flex">
                                 <button type="submit" class="btn btn-primary flex-grow-1 mr-2">
-                                    <i class="fas fa-search mr-1"></i> Cari
+                                    <i class="fas fa-search mr-1"></i>
+                                    Cari
                                 </button>
 
-                                <a href="{{ route('traceability.index') }}" class="btn btn-light border"
+                                <a href="{{ route('traceability.index', ['mode' => $mode]) }}" class="btn btn-light border"
                                     title="Reset filter">
                                     <i class="fas fa-redo-alt"></i>
+                                    Reset
                                 </a>
                             </div>
                         </div>
 
                     </div>
                 </form>
+
             </div>
         </div>
-
 
         {{-- HASIL PENCARIAN --}}
         @if ($hasSearched)
@@ -295,21 +314,27 @@
             @endif
         @else
             {{-- INITIAL STATE --}}
-            <div class="card border-0 shadow-sm">
+            <div class="card border-0 shadow-sm trace-empty-card">
                 <div class="card-body text-center py-5">
 
                     <div class="empty-icon mb-3">
-                        <i class="fas fa-boxes"></i>
+                        <i class="fas fa-search"></i>
                     </div>
 
                     <h5 class="font-weight-bold text-dark">
-                        Pencarian Traceability
+                        Catatan Traceability
                     </h5>
 
-                    <p class="text-muted mb-0">
-                        Masukkan kode produksi, nama produk, atau rentang tanggal,
-                        kemudian klik tombol Cari.
+                    <p class="text-muted mb-3">
+                        Cari berdasarkan <strong>kode produksi</strong>,
+                        atau gabungkan <strong>nama produk</strong> dan
+                        <strong>kode produksi</strong>, untuk melihat seluruh
+                        data yang terhubung.
                     </p>
+
+                    <span class="trace-example">
+                        Contoh: FP FDT1 Breader PF 23 101 BB0
+                    </span>
 
                 </div>
             </div>
@@ -320,7 +345,7 @@
         <div class="modal fade" id="traceabilityDetailModal" tabindex="-1" role="dialog"
             aria-labelledby="traceabilityDetailTitle" aria-hidden="true">
 
-            <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable" role="document">
+            <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable" role="document">
 
                 <div class="modal-content border-0 shadow">
 
@@ -382,7 +407,7 @@
                     </div>
 
                     <div class="modal-footer bg-light">
-                        <button type="button" class="btn btn-secondary" data-dismiss="modal">
+                        <button type="button" class="btn btn-secondary mr-1" data-dismiss="modal">
                             <i class="fas fa-times mr-1"></i>
                             Tutup
                         </button>
@@ -615,8 +640,8 @@
             }
 
             /* =========================================
-                                   PAGE LOADING OVERLAY
-                                ========================================= */
+                                               PAGE LOADING OVERLAY
+                                            ========================================= */
 
             .trace-page-loading {
                 position: fixed;
@@ -685,8 +710,8 @@
             }
 
             /* =========================================
-                                   DETAIL LOADING
-                                ========================================= */
+                                               DETAIL LOADING
+                                            ========================================= */
 
             .trace-detail-loading {
                 text-align: center;
@@ -717,8 +742,8 @@
             }
 
             /* =========================================
-                                   DETAIL CONTENT
-                                ========================================= */
+                                               DETAIL CONTENT
+                                            ========================================= */
 
             .trace-detail-item {
                 transition: all .2s ease;
@@ -813,6 +838,106 @@
                 .trace-json-table th {
                     width: 110px;
                     min-width: 90px;
+                }
+            }
+
+
+            /* HEADER TRACEABILITY */
+            .trace-header-icon {
+                width: 58px;
+                height: 58px;
+                border-radius: 16px;
+                background: #8b6bc9;
+                color: #fff;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 25px;
+                box-shadow: 0 5px 15px rgba(139, 107, 201, .25);
+            }
+
+            /* MODE SWITCH */
+            .trace-mode-switch {
+                display: inline-flex;
+                padding: 5px;
+                background: #eee8f8;
+                border-radius: 12px;
+                gap: 4px;
+            }
+
+            .trace-mode-button {
+                padding: 11px 22px;
+                border-radius: 9px;
+                color: #66527f;
+                font-weight: 600;
+                text-decoration: none !important;
+                transition: all .2s ease;
+            }
+
+            .trace-mode-button:hover {
+                color: #7955b8;
+                background: rgba(255, 255, 255, .6);
+            }
+
+            .trace-mode-button.active {
+                color: #fff;
+                background: #8b6bc9;
+                box-shadow: 0 4px 10px rgba(139, 107, 201, .25);
+            }
+
+            /* FILTER */
+            .trace-filter-card {
+                border-top: 5px solid #8b6bc9 !important;
+                border-radius: 14px;
+            }
+
+            .trace-filter-card .form-control {
+                min-height: 48px;
+                border-radius: 10px;
+            }
+
+            .trace-filter-card .form-control:focus {
+                border-color: #9a7bd1;
+                box-shadow: 0 0 0 .15rem rgba(139, 107, 201, .15);
+            }
+
+            /* INITIAL STATE */
+            .trace-empty-card {
+                border-radius: 14px;
+                min-height: 300px;
+            }
+
+            .trace-empty-card .empty-icon {
+                width: 70px;
+                height: 70px;
+                margin: auto;
+                border-radius: 50%;
+                background: #eee8f8;
+                color: #8b6bc9;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 27px;
+            }
+
+            .trace-example {
+                display: inline-block;
+                padding: 9px 18px;
+                border-radius: 20px;
+                background: #f5f2fa;
+                color: #8b8295;
+                font-size: 13px;
+            }
+
+            @media (max-width: 576px) {
+                .trace-mode-switch {
+                    width: 100%;
+                }
+
+                .trace-mode-button {
+                    flex: 1;
+                    text-align: center;
+                    padding: 10px 12px;
                 }
             }
         </style>

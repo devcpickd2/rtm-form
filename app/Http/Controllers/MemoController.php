@@ -198,7 +198,7 @@ class MemoController extends Controller
         $memo->tgl_update_spv = now();
         $memo->save();
 
-        return redirect()->route('memo.verification')
+        return redirect()->route('memo.index')
             ->with('success', 'Status verifikasi berhasil diperbarui.');
     }
 

@@ -162,7 +162,7 @@ class PengemasanController extends Controller
         $data['nama_produksi'] = session()->has('selected_produksi')
             ? \App\Models\User::where('uuid', session('selected_produksi'))->first()->name
             : null;
-        $data['status_produksi'] = "1";
+        $data['status_produksi'] = "0";
         $data['status_spv'] = "0";
         $data['tray_checking'] = json_encode($trayChecking);
         $data['box_checking']  = json_encode($boxChecking);
@@ -360,7 +360,7 @@ class PengemasanController extends Controller
         $pengemasan->save();
 
         // Redirect kembali dengan pesan sukses
-        return redirect()->route('pengemasan.verification')
+        return redirect()->route('pengemasan.index')
             ->with('success', 'Status verifikasi berhasil diperbarui.');
     }
 
