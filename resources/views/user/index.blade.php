@@ -1,179 +1,242 @@
 @extends('layouts.app')
 
+@section('title', 'Daftar User')
+@section('page-title', 'DAFTAR USER')
+
 @section('content')
-<div class="container py-4">
+    <div class="container-fluid py-3 user-page">
 
-    {{-- Alert sukses --}}
-    @if(session('success'))
-    <div class="alert alert-success alert-dismissible fade show" role="alert">
-        <i class="bi bi-check-circle me-2"></i> {{ trim(session('success')) }}
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-    </div>
-    @endif
-
-    <div class="card shadow-sm">
-        <div class="card-body">
-            <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
-                <h3><i class="bi bi-people"></i> Daftar User</h3>
-                <!--  <a href="{{ route('user.create') }}" class="btn btn-success">
-                    <i class="bi bi-plus-circle"></i> Tambah User
-                </a> -->
+        {{-- Alert sukses --}}
+        @if (session('success'))
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="bi bi-check-circle me-2"></i>
+                {{ trim(session('success')) }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
             </div>
+        @endif
 
-            {{-- Search --}}
-            <form method="GET" action="{{ route('user.index') }}" class="mb-3 d-flex justify-content-end">
-                <input 
-                type="text" 
-                name="search" 
-                class="form-control me-2" 
-                placeholder="Cari user..." 
-                value="{{ request('search') }}" 
-                style="width: 250px;">   {{-- <=== dibatasi 250px --}}
-                <button class="btn btn-primary" type="submit">
-                    <i class="bi bi-search"></i> Cari
-                </button>
-                @if(request('search'))
-                <a href="{{ route('user.index') }}" class="btn btn-outline-secondary ms-2">Reset</a>
-                @endif
-            </form>
+        <div class="card shadow-sm user-table-card">
+            <div class="card-body">
 
-            {{-- Table User --}}
-            <div class="table-responsive">
-                <table class="table table-striped table-bordered align-middle">
-                    <thead class="table-primary text-center">
-                        <tr>
-                            <th>No. </th>
-                            <th>Nama</th>
-                            <th>Username</th>
-                            <th>Email</th>
-                            <th>Plant</th>
-                            <th>Department</th>
-                            <th>Type</th>
-                            <!-- <th style="width: 15%;">Aksi</th> -->
-                        </tr>
-                    </thead>
-                    <tbody>
-                     @forelse ($users as $index => $user)
-                     <tr>
-                        {{-- nomor urut sesuai pagination --}}
-                        <td class="text-center">
-                            {{ $users->firstItem() + $index }}
-                        </td>
-                        <td>{{ $user->name }}</td>
-                        <td>{{ $user->username }}</td>
-                        <td>{{ $user->email }}</td>
-                        <td>{{ $user->plantRelasi->plant ?? '-' }}</td>
-                        <td>{{ $user->departmentRelasi->nama ?? '-' }}</td>
-                        <td>
-                            @switch($user->type_user)
-                            @case(0) Admin @break
-                            @case(1) Manager @break
-                            @case(2) Supervisor @break
-                            @case(3) Foreman/Forelady Produksi @break
-                            @case(8) Foreman/Forelady QC @break
-                            @case(4) Inspector @break
-                            @case(5) Engineer @break
-                            @case(6) Warehouse @break
-                            @case(7) Lab @break
-                            @default -
-                            @endswitch
-                        </td>
-                       <!--  <td class="text-center">
-                            <a href="{{ route('user.edit', $user->uuid) }}" class="btn btn-warning btn-sm me-1">
-                                <i class="bi bi-pencil"></i>
-                            </a>
-                            <form action="{{ route('user.destroy', $user->uuid) }}" method="POST" class="d-inline">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="btn btn-danger btn-sm"
-                                onclick="return confirm('Yakin ingin menghapus?')">
-                                <i class="bi bi-trash"></i>
-                            </button>
-                        </form>
-                    </td> -->
-                </tr>
-                @empty
-                <tr>
-                    <td colspan="7" class="text-center">Belum ada data user.</td>
-                </tr>
-                @endforelse
-            </tbody>
-        </table>
-    </div>
+                {{-- Header --}}
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                    <h4 class="mb-0">
+                        <i class="bi bi-people me-1"></i> Daftar User
+                    </h4>
+                </div>
 
-    {{-- Pagination --}}
-    <div class="d-flex justify-content-end">
-        {{ $users->links('pagination::bootstrap-5') }}
-    </div>
-</div>
-</div>
-</div>
+                {{-- Search --}}
+                <form method="GET" action="{{ route('user.index') }}"
+                    class="mb-3 d-flex justify-content-end flex-wrap gap-2">
 
-{{-- Auto-hide alert setelah 3 detik --}}
-<script>
-    setTimeout(() => {
-        const alert = document.querySelector('.alert');
-        if(alert){
-            alert.classList.remove('show');
-            alert.classList.add('fade');
-        }
-    }, 3000);
-</script>
+                    <input type="text" name="search" class="form-control user-search-input" placeholder="Cari user..."
+                        value="{{ request('search') }}">
 
-{{-- Styling pagination --}}
-<style>
-    .pagination {
-        justify-content: end;
-    }
-    .pagination .page-link {
-        font-size: 0.875rem;
-        padding: 0.25rem 0.5rem;
-    }
-    /* Header tabel merah */
-    .table thead {
-        background-color: #dc3545 !important; /* merah gelap */
-        color: #fff;
-    }
+                    <button class="btn btn-primary" type="submit">
+                        <i class="bi bi-search me-1"></i> Cari
+                    </button>
 
-/* Baris tabel stripe merah muda */
-.table-striped tbody tr:nth-of-type(odd) {
-    background-color: #f8d7da; /* merah muda terang */
-}
+                    @if (request('search'))
+                        <a href="{{ route('user.index') }}" class="btn btn-outline-secondary">
+                            Reset
+                        </a>
+                    @endif
+                </form>
 
-.table-striped tbody tr:nth-of-type(even) {
-    background-color: #f5c2c7; /* merah muda agak gelap */
-}
+                {{-- Table User --}}
+                <div class="table-responsive">
+                    <table class="table table-striped table-bordered align-middle mb-0">
+                        <thead class="user-table-header">
+                            <tr>
+                                <th class="text-center" style="width: 60px;">No.</th>
+                                <th>Nama</th>
+                                <th>Username</th>
+                                <th>Email</th>
+                                <th>Plant</th>
+                                <th>Department</th>
+                                <th>Type</th>
+                            </tr>
+                        </thead>
 
-/* Hover baris merah gelap */
-.table tbody tr:hover {
-    background-color: #e4606d !important;
-    color: #fff;
-}
+                        <tbody>
+                            @forelse ($users as $index => $user)
+                                <tr>
+                                    <td class="text-center">
+                                        {{ $users->firstItem() + $index }}
+                                    </td>
 
-/* Border tabel merah */
-.table-bordered th, .table-bordered td {
-    border-color: #dc3545;
-}
+                                    <td>{{ $user->name }}</td>
 
-/* Tombol aksi tetap jelas */
-.btn-warning {
-    background-color: #ffc107;
-    border-color: #ffc107;
-}
+                                    <td>{{ $user->username }}</td>
 
-.btn-warning:hover {
-    background-color: #e0a800;
-    border-color: #d39e00;
-}
+                                    <td>{{ $user->email }}</td>
 
-.btn-danger {
-    background-color: #dc3545;
-    border-color: #dc3545;
-}
+                                    <td>{{ $user->plantRelasi->plant ?? '-' }}</td>
 
-.btn-danger:hover {
-    background-color: #b02a37;
-    border-color: #a52834;
-}
-</style>
-@endsection
+                                    <td>{{ $user->departmentRelasi->nama ?? '-' }}</td>
+
+                                    <td>
+                                        @switch($user->type_user)
+                                            @case(0)
+                                                Admin
+                                            @break
+
+                                            @case(1)
+                                                Manager
+                                            @break
+
+                                            @case(2)
+                                                Supervisor
+                                            @break
+
+                                            @case(3)
+                                                Foreman/Forelady Produksi
+                                            @break
+
+                                            @case(8)
+                                                Foreman/Forelady QC
+                                            @break
+
+                                            @case(4)
+                                                Inspector
+                                            @break
+
+                                            @case(5)
+                                                Engineer
+                                            @break
+
+                                            @case(6)
+                                                Warehouse
+                                            @break
+
+                                            @case(7)
+                                                Lab
+                                            @break
+
+                                            @default
+                                                -
+                                        @endswitch
+                                    </td>
+                                </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="7" class="text-center text-muted py-5">
+                                            Belum ada data user.
+                                        </td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+
+                    {{-- Pagination --}}
+                    <div class="d-flex justify-content-end mt-3">
+                        {{ $users->links('pagination::bootstrap-5') }}
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        {{-- Auto-hide alert setelah 3 detik --}}
+        <script>
+            setTimeout(() => {
+                const alert = document.querySelector('.alert');
+
+                if (alert) {
+                    alert.classList.remove('show');
+                    alert.classList.add('fade');
+
+                    setTimeout(() => alert.remove(), 300);
+                }
+            }, 3000);
+        </script>
+
+        <style>
+            /* ========================================
+               USER INDEX - CARD
+            ======================================== */
+
+            .user-page .user-table-card {
+                border: 1px solid #dee2e6;
+                border-radius: .375rem;
+                background: #fff;
+            }
+
+            .user-page .user-table-card .card-body {
+                padding: 1.25rem;
+            }
+
+            /* ========================================
+               SEARCH
+            ======================================== */
+
+            .user-page .user-search-input {
+                width: 250px;
+                max-width: 100%;
+                font-size: .875rem;
+            }
+
+            /* ========================================
+               TABLE
+            ======================================== */
+
+            .user-page .table {
+                margin-bottom: 0;
+                font-size: .85rem;
+                color: #212529;
+            }
+
+            .user-page .table th,
+            .user-page .table td {
+                vertical-align: middle;
+                border-color: #dee2e6;
+                padding: .65rem .75rem;
+            }
+
+            .user-page .table thead th {
+                background-color: #cfe2ff;
+                color: #000;
+                font-weight: 600;
+                border-color: #dee2e6;
+                white-space: nowrap;
+                padding: .75rem;
+            }
+
+            .user-page .table-striped tbody tr:nth-of-type(odd)>* {
+                background-color: #f8f9fa;
+            }
+
+            .user-page .table-hover tbody tr:hover>* {
+                background-color: #e9ecef;
+            }
+
+            /* ========================================
+               PAGINATION
+            ======================================== */
+
+            .user-page .pagination {
+                justify-content: end;
+                margin-bottom: 0;
+            }
+
+            .user-page .pagination .page-link {
+                font-size: .875rem;
+                padding: .25rem .5rem;
+            }
+
+            /* ========================================
+               RESPONSIVE
+            ======================================== */
+
+            @media (max-width: 576px) {
+                .user-page .user-table-card .card-body {
+                    padding: .75rem;
+                }
+
+                .user-page .user-search-input {
+                    width: 100%;
+                }
+            }
+        </style>
+    @endsection

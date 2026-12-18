@@ -225,6 +225,15 @@ class IqfController extends Controller
                 'ket'   => $input[$i]['ket'] ?? '',
             ];
         }
+        if ($isAudit && strcasecmp((string) $request->nama_produk, 'Fiesta Rice') === 0) {
+            $masterRules = app(\App\Services\AuditStandardService::class)->rules('iqf_fiesta_rice', 'suhu_komponen');
+            foreach (($masterRules['Fiesta Rice'] ?? []) as $index => $rule) {
+                if (isset($suhu[$index]) && is_array($rule)) {
+                    if (array_key_exists('value', $rule)) $suhu[$index]['value'] = $rule['value'];
+                    if (array_key_exists('label', $rule)) $suhu[$index]['ket'] = $rule['label'];
+                }
+            }
+        }
 
         $iqf->update([
             'date' => $request->date,

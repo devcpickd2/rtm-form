@@ -26,10 +26,11 @@
                 <div class="d-flex justify-content-between align-items-center mb-4">
                     <h3><i class="bi bi-list-check"></i> Data Pemeriksaan Kekuatan Magnet Trap</h3>
                     <div class="d-flex align-items-center gap-2">
-                        <a href="{{ route('kekuatan_magnet.create') }}" class="btn btn-success m-1">
-                            <i class="bi bi-plus-circle"></i> Tambah
-                        </a>
-
+                        @if (in_array($type_user, [0, 2, 4, 8]))
+                            <a href="{{ route('kekuatan_magnet.create') }}" class="btn btn-success m-1">
+                                <i class="bi bi-plus-circle"></i> Tambah
+                            </a>
+                        @endif
                         @if (in_array($type_user, [0, 2, 8]))
                             <a href="{{ route('kekuatan_magnet.audit') }}" class="btn btn-audit m-1">
                                 <i class="bi bi-clipboard-check"></i> Audit Data
@@ -94,40 +95,48 @@
                                     <td class="text-center align-middle">{{ $dep->username }}</td>
                                     <td class="text-center align-middle">{{ $dep->nama_produksi }}</td>
                                     <td class="text-center align-middle">
-    @if ((string) $dep->status_produksi !== '1')
-        <span class="fw-bold text-success">Created</span>
-    @elseif ((string) $dep->status_spv === '1')
-        <span class="fw-bold text-success">Verified</span>
-    @elseif ((string) $dep->status_spv === '2')
-        <a href="javascript:void(0);"
-            data-bs-toggle="modal"
-            data-bs-target="#revisionModal{{ $dep->uuid }}"
-            class="badge bg-danger text-white text-decoration-none px-3 py-2">Revision</a>
-        <div class="modal fade" id="revisionModal{{ $dep->uuid }}" tabindex="-1"
-            aria-labelledby="revisionModalLabel{{ $dep->uuid }}" aria-hidden="true">
-            <div class="modal-dialog modal-dialog-centered">
-                <div class="modal-content">
-                    <div class="modal-header bg-danger text-white">
-                        <h5 class="modal-title" id="revisionModalLabel{{ $dep->uuid }}">Detail Revisi</h5>
-                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-                    </div>
-                    <div class="modal-body text-start">
-                        <p class="mb-1"><strong>Status:</strong> Revision</p>
-                        <p class="mb-0"><strong>Catatan:</strong> {{ $dep->catatan_spv ?? '-' }}</p>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Tutup</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    @else
-        <span class="fw-bold text-success">Approved</span>
-    @endif
-</td>
+                                        @if ((string) $dep->status_produksi !== '1')
+                                            <span class="fw-bold text-success">Created</span>
+                                        @elseif ((string) $dep->status_spv === '1')
+                                            <span class="fw-bold text-success">Verified</span>
+                                        @elseif ((string) $dep->status_spv === '2')
+                                            <a href="javascript:void(0);" data-bs-toggle="modal"
+                                                data-bs-target="#revisionModal{{ $dep->uuid }}"
+                                                class="badge bg-danger text-white text-decoration-none px-3 py-2">Revision</a>
+                                            <div class="modal fade" id="revisionModal{{ $dep->uuid }}" tabindex="-1"
+                                                aria-labelledby="revisionModalLabel{{ $dep->uuid }}" aria-hidden="true">
+                                                <div class="modal-dialog modal-dialog-centered">
+                                                    <div class="modal-content">
+                                                        <div class="modal-header bg-danger text-white">
+                                                            <h5 class="modal-title"
+                                                                id="revisionModalLabel{{ $dep->uuid }}">Detail Revisi
+                                                            </h5>
+                                                            <button type="button" class="btn-close btn-close-white"
+                                                                data-bs-dismiss="modal" aria-label="Close"></button>
+                                                        </div>
+                                                        <div class="modal-body text-start">
+                                                            <p class="mb-1"><strong>Status:</strong> Revision</p>
+                                                            <p class="mb-0"><strong>Catatan:</strong>
+                                                                {{ $dep->catatan_spv ?? '-' }}</p>
+                                                        </div>
+                                                        <div class="modal-footer">
+                                                            <button type="button" class="btn btn-secondary btn-sm"
+                                                                data-bs-dismiss="modal">Tutup</button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        @else
+                                            <span class="fw-bold text-success">Approved</span>
+                                        @endif
+                                    </td>
                                     <td class="text-center">
-                                        @if (auth()->check() && in_array((int) auth()->user()->type_user, [0, 3]) && (string) $dep->status_produksi !== '1' && !(bool) $dep->is_audit)
-                                            <form action="{{ route('kekuatan_magnet.setujui', $dep->uuid) }}" method="POST" class="d-inline">
+                                        @if (auth()->check() &&
+                                                in_array((int) auth()->user()->type_user, [0, 3]) &&
+                                                (string) $dep->status_produksi !== '1' &&
+                                                !(bool) $dep->is_audit)
+                                            <form action="{{ route('kekuatan_magnet.setujui', $dep->uuid) }}"
+                                                method="POST" class="d-inline">
                                                 @csrf
                                                 <button type="submit" class="btn btn-success btn-sm me-1"
                                                     onclick="return confirm('Setujui data ini?')">
@@ -141,20 +150,18 @@
                                         </a>
                                         @if (in_array($type_user, [0, 2, 8]))
                                             <div class="d-inline-flex gap-1">
-                                                @if (
-    in_array((int) $type_user, [0, 2, 8]) &&
-    (string) $dep->status_produksi === '1' &&
-    (string) $dep->status_spv !== '1' &&
-    !(bool) $dep->is_audit
-)
-    <button type="button"
-                                                    class="btn btn-primary btn-sm fw-bold shadow-sm js-open-verify"
-                                                    data-url="{{ route('kekuatan_magnet.verification.update', $dep->uuid) }}"
-                                                    data-status="{{ $dep->status_spv }}"
-                                                    data-catatan="{{ $dep->catatan_spv }}" title="Verifikasi data ini">
-                                                    <i class="bi bi-shield-check me-1"></i> Verifikasi
-                                                </button>
-@endif
+                                                @if (in_array((int) $type_user, [0, 2, 8]) &&
+                                                        (string) $dep->status_produksi === '1' &&
+                                                        (string) $dep->status_spv !== '1' &&
+                                                        !(bool) $dep->is_audit)
+                                                    <button type="button"
+                                                        class="btn btn-primary btn-sm fw-bold shadow-sm js-open-verify"
+                                                        data-url="{{ route('kekuatan_magnet.verification.update', $dep->uuid) }}"
+                                                        data-status="{{ $dep->status_spv }}"
+                                                        data-catatan="{{ $dep->catatan_spv }}" title="Verifikasi data ini">
+                                                        <i class="bi bi-shield-check me-1"></i> Verifikasi
+                                                    </button>
+                                                @endif
 
                                                 <form action="{{ route('kekuatan_magnet.destroy', $dep->uuid) }}"
                                                     method="POST" class="d-inline js-delete-form">
@@ -171,7 +178,8 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="11" class="text-center align-middle">Belum ada data kekuatan magnet.</td>
+                                    <td colspan="11" class="text-center align-middle">Belum ada data kekuatan magnet.
+                                    </td>
                                 </tr>
                             @endforelse
                         </tbody>

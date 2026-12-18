@@ -61,7 +61,7 @@ use App\Http\Controllers\{
 };
 
 // 🔹 Load helper
-require_once __DIR__.'/helpers/routeHelper.php';
+require_once __DIR__ . '/helpers/routeHelper.php';
 
 // 🔹 Auth & Dashboard
 Route::get('/', fn() => redirect()->route('login'));
@@ -87,11 +87,11 @@ Route::get('/dashboard-led', function () {
 })->name('dashboard.led');
 
 Route::get('/pengemasan/export-pdf-packing', [PengemasanController::class, 'exportPdfPacking'])
-->name('pengemasan.exportPdfPacking');
+    ->name('pengemasan.exportPdfPacking');
 
 // web.php
 Route::get('/thumbling/produk-by-date', [ThumblingController::class, 'getProdukByDate'])
-->name('thumbling.produkByDate');
+    ->name('thumbling.produkByDate');
 
 // Route::get('/cooking/export-pdf/{uuid}', [CookingController::class, 'exportPdf'])->name('cooking.exportPdf');
 
@@ -199,6 +199,18 @@ foreach ($recycleModules as $prefix => $controller) {
 foreach ($modules as $prefix => $controller) {
     registerFormRoutes($prefix, $controller);
 }
+
+// Master Standar Audit (khusus Admin, Manager, dan SPV QC)
+Route::middleware(['auth', \App\Http\Middleware\CheckAuditStandardAccess::class])
+    ->prefix('master-standar-audit')
+    ->name('audit-standards.')
+    ->group(function () {
+
+        Route::get('/', [\App\Http\Controllers\AuditStandardController::class, 'index'])->name('index');
+        Route::post('/', [\App\Http\Controllers\AuditStandardController::class, 'store'])->name('store');
+        Route::put('/{auditStandard}', [\App\Http\Controllers\AuditStandardController::class, 'update'])->name('update');
+        Route::delete('/{auditStandard}', [\App\Http\Controllers\AuditStandardController::class, 'destroy'])->name('destroy');
+    });
 
 // Traceability
 Route::get('/traceability', [TraceabilityController::class, 'index'])

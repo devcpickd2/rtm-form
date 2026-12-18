@@ -9,30 +9,21 @@
         $auditInput = function ($field, $min, $max, $useMidpoint = true) use ($suhu, $isAuditMode) {
             $value = $suhu->{$field};
 
-            // Mode operasional tidak berubah
+            // Mode operasional tidak berubah.
             if (!$isAuditMode) {
                 return $value;
             }
 
-            // Jika kosong, biarkan kosong
-            if ($value === null || $value === '') {
-                return $value;
-            }
-
-            $number = (float) $value;
-
-            // Jika masih sesuai standar, gunakan nilai asli
-            if ($number >= $min && $number <= $max) {
-                return $value;
-            }
-
-            // Jika tidak sesuai, gunakan angka tengah
-            if ($useMidpoint) {
-                return ($min + $max) / 2;
-            }
-
-            // Standar batas maksimum
-            return $max;
+            // Standar Master Audit akan digunakan jika parameter sudah dikonfigurasi.
+            // Jika belum ada, service mempertahankan standar fallback lama.
+            return app(\App\Services\AuditStandardService::class)->apply(
+                'suhu',
+                $field,
+                $value,
+                (float) $min,
+                (float) $max,
+                (bool) $useMidpoint
+            );
         };
     @endphp
 

@@ -88,6 +88,8 @@
                         <option value="">-- Pilih Sub Produk --</option>
                         <option value="Saus">Saus</option>
                         <option value="Daging">Daging</option>
+                        <option value="Daging Sapi">Daging Sapi</option>
+                        <option value="Daging Ayam">Daging Ayam</option>
                         <option value="Sambal Hijau">Sambal Hijau</option>
                         <option value="Daun Singkong">Daun Singkong</option>
                         <option value="Kentang Balado">Kentang Balado</option>

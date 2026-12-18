@@ -190,6 +190,11 @@ class InstitusiController extends Controller
             'catatan'
         ]);
 
+        if ($isAudit) {
+            $masterKeterangan = app(\App\Services\AuditStandardService::class)->text('institusi', 'keterangan');
+            if ($masterKeterangan !== null) $data['keterangan'] = $masterKeterangan;
+        }
+
         $data['username_updated'] = Auth::user()->username;
         $data['nama_produksi'] = session()->has('selected_produksi')
             ? \App\Models\User::where('uuid', session('selected_produksi'))->first()->name

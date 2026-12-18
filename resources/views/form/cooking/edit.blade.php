@@ -5,9 +5,33 @@
     @php
         $auditRecord = $cooking ?? null;
         $isAuditMode = (bool) ($auditRecord->is_audit ?? false);
+        $auditStandardService = app(\App\Services\AuditStandardService::class);
 
-        // Mode Audit: aktual disesuaikan dengan standar yang diinput pada form.
-        // Mode Operasional tidak mengalami perubahan.
+        // Ambil Sub Produk yang sedang dipilih, termasuk nilai old() setelah validasi gagal.
+        $selectedSubProduk = old('sub_produk', $cooking->sub_produk ?? '');
+
+        // Standar untuk kolom Temperature / Actual Temp.
+        $cookingActualTempMasterStandard = $isAuditMode
+            ? \App\Models\AuditStandard::query()
+                ->where('module', 'cooking')
+                ->where('field_key', 'actual_temp')
+                ->active()
+                ->first()
+            : null;
+
+        // Standar suhu pusat kettle dicari berdasarkan Sub Produk.
+        $cookingKettleMasterStandard =
+            $isAuditMode && $selectedSubProduk !== ''
+                ? \App\Models\AuditStandard::query()
+                    ->where('module', 'cooking')
+                    ->where('field_key', 'kettle_temp')
+                    ->where('option_value', $selectedSubProduk)
+                    ->active()
+                    ->first()
+                : null;
+
+        // Mode Audit menggunakan Master Standar Audit jika tersedia.
+        // Mode Operasional tetap menggunakan nilai data yang sudah tersimpan.
         $auditMatchExact = function ($actual, $standard) use ($isAuditMode) {
             if (!$isAuditMode || $actual === null || $actual === '' || $standard === null || $standard === '') {
                 return $actual;
@@ -20,13 +44,21 @@
             return (float) $actual == (float) $standard ? $actual : $standard;
         };
 
-        // Untuk Actual Temp: ≥ berarti minimal target, ≤ berarti maksimal target.
-        $auditMatchTemperature = function ($actual, $target, $operator) use ($isAuditMode) {
-            if (!$isAuditMode || $actual === null || $actual === '' || $target === null || $target === '') {
+        // Standar Actual Temp tetap terpisah dari standar Suhu Pusat Kettle.
+        $auditMatchTemperature = function ($actual, $target, $operator) use (
+            $isAuditMode,
+            $auditStandardService,
+            $cookingActualTempMasterStandard,
+        ) {
+            if (!$isAuditMode || $actual === null || $actual === '' || !is_numeric($actual)) {
                 return $actual;
             }
 
-            if (!is_numeric($actual) || !is_numeric($target)) {
+            if ($cookingActualTempMasterStandard) {
+                return $auditStandardService->apply('cooking', 'actual_temp', $actual);
+            }
+
+            if ($target === null || $target === '' || !is_numeric($target)) {
                 return $actual;
             }
 
@@ -454,20 +486,42 @@
                                                                 value="{{ $auditMatchTemperature($actualTempValue, $targetTempValue, $targetTempOperator) }}">
                                                         </td>
                                                         <td class="rs-produk" rowspan="{{ $rowspan }}">
+                                                            @php
+                                                                $suhuPusatValue = old(
+                                                                    'pemasakan.' . $index . '.suhu_pusat',
+                                                                    $p['suhu_pusat'] ?? '',
+                                                                );
+
+                                                                // Master Audit hanya menggantikan nilai pada Mode Audit.
+                                                                // Data operasional dan nilai lama tetap dipertahankan.
+                                                                if (
+                                                                    $isAuditMode &&
+                                                                    $cookingKettleMasterStandard &&
+                                                                    $cookingKettleMasterStandard->target_value !== null
+                                                                ) {
+                                                                    $suhuPusatValue =
+                                                                        $cookingKettleMasterStandard->target_value;
+                                                                }
+
+                                                                $suhuPusatMenit = old(
+                                                                    'pemasakan.' . $index . '.suhu_pusat_menit',
+                                                                    $p['suhu_pusat_menit'] ?? '',
+                                                                );
+                                                            @endphp
                                                             <div class="input-group input-group-sm">
                                                                 <input type="number" step="0.01"
                                                                     name="pemasakan[{{ $index }}][suhu_pusat]"
                                                                     class="form-control"
-                                                                    value="{{ old('pemasakan.' . $index . '.suhu_pusat', $p['suhu_pusat'] ?? '') }}">
+                                                                    value="{{ is_numeric($suhuPusatValue) ? rtrim(rtrim(number_format((float) $suhuPusatValue, 2, '.', ''), '0'), '.') : $suhuPusatValue }}">
                                                                 <select
                                                                     name="pemasakan[{{ $index }}][suhu_pusat_menit]"
                                                                     class="form-select">
                                                                     <option value="">Pilih Menit</option>
                                                                     <option value="1"
-                                                                        {{ ($p['suhu_pusat_menit'] ?? '') == '1' ? 'selected' : '' }}>
+                                                                        {{ $suhuPusatMenit == '1' ? 'selected' : '' }}>
                                                                         1 Menit</option>
                                                                     <option value="30"
-                                                                        {{ ($p['suhu_pusat_menit'] ?? '') == '30' ? 'selected' : '' }}>
+                                                                        {{ $suhuPusatMenit == '30' ? 'selected' : '' }}>
                                                                         30 Menit</option>
                                                                 </select>
                                                             </div>
@@ -491,7 +545,8 @@
                                                                 type="checkbox" class="big-checkbox"
                                                                 name="pemasakan[{{ $index }}][tekstur]"
                                                                 value="Oke"
-                                                                {{ ($p['tekstur'] ?? '') == 'Oke' ? 'checked' : '' }}></td>
+                                                                {{ ($p['tekstur'] ?? '') == 'Oke' ? 'checked' : '' }}>
+                                                        </td>
 
                                                         <td class="rs-catatan" rowspan="{{ $rowspan }}">
                                                             <textarea name="pemasakan[{{ $index }}][catatan]" class="form-control form-control-sm" rows="6">{{ old('pemasakan.' . $index . '.catatan', $p['catatan'] ?? '') }}</textarea>

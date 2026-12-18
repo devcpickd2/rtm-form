@@ -46,7 +46,8 @@
                 request()->routeIs('listinstitusi.*') ||
                 request()->routeIs('daging.*') ||
                 request()->routeIs('estafet.*') ||
-                request()->routeIs('pendukung.*');
+                request()->routeIs('pendukung.*') ||
+                request()->routeIs('audit-standards.*');
         @endphp
         <li class="nav-item">
             <a class="nav-link {{ $masterActive ? '' : 'collapsed' }}" href="#" data-bs-toggle="collapse"
@@ -78,13 +79,26 @@
                         href="{{ route('produksi.index') }}">Karyawan Produksi</a>
                     <a class="collapse-item {{ request()->routeIs('pendukung.*') ? 'active' : '' }}"
                         href="{{ route('pendukung.index') }}">Karyawan Pendukung</a>
+                    <a class="collapse-item {{ request()->routeIs('audit-standards.*') ? 'active' : '' }}"
+                        href="{{ route('audit-standards.index') }}">Master Audit</a>
                 </div>
             </div>
         </li>
     @endif
 
+    @if (in_array($type_user, [1, 2]))
+        <div class="sidebar-heading">Master Data</div>
+        <li class="nav-item">
+            <a class="nav-link {{ request()->routeIs('audit-standards.*') ? 'active' : '' }}"
+                href="{{ route('audit-standards.index') }}">
+                <i class="fas fa-clipboard-check"></i>
+                <span>Standar Audit</span>
+            </a>
+        </li>
+    @endif
+
     <!-- Form QC -->
-    @if (in_array($type_user, [0, 2, 4, 8]))
+    @if (in_array($type_user, [0, 2, 3, 4, 8]))
         <div class="sidebar-heading">Form QC</div>
         @php
             $formSuhuActive =

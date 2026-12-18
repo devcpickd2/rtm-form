@@ -37,9 +37,11 @@
                 <div class="d-flex justify-content-between align-items-center mb-4">
                     <h3><i class="bi bi-list-check"></i> Data Estafet Alat QC</h3>
                     <div class="d-flex align-items-center gap-2">
-                        <a href="{{ route('inventaris.create') }}" class="btn btn-success mr-1">
-                            <i class="bi bi-plus-circle"></i> Tambah
-                        </a>
+                        @if (in_array($type_user, [0, 2, 4, 8]))
+                            <a href="{{ route('inventaris.create') }}" class="btn btn-success mr-1">
+                                <i class="bi bi-plus-circle"></i> Tambah
+                            </a>
+                        @endif
                         @if (in_array($type_user, [0, 2, 8]))
                             <a href="{{ route('inventaris.audit') }}" class="btn btn-audit m-1">
                                 <i class="bi bi-clipboard-check"></i> Data Audit
@@ -222,13 +224,13 @@
                                                 </button>
                                         @endif
                                         <!--  <form action="{{ route('inventaris.destroy', $dep->uuid) }}" method="POST" class="d-inline">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn btn-danger btn-sm"
-                                    onclick="return confirm('Yakin ingin menghapus?')">
-                                    <i class="bi bi-trash"></i> Hapus
-                                </button>
-                            </form> -->
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-danger btn-sm"
+                                        onclick="return confirm('Yakin ingin menghapus?')">
+                                        <i class="bi bi-trash"></i> Hapus
+                                    </button>
+                                </form> -->
                                     </td>
                                 </tr>
                             @empty

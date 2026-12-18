@@ -42,7 +42,7 @@
                     </h3>
 
                     <div class="d-flex align-items-center gap-2">
-                        @if (in_array($type_user, [0, 3, 4, 8]))
+                        @if (in_array($type_user, [0, 2, 4, 8]))
                             <a href="{{ route('institusi.create') }}" class="btn btn-success mr-1">
                                 <i class="bi bi-plus-circle"></i> Tambah
                             </a>

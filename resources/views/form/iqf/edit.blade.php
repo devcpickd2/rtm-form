@@ -1,18 +1,59 @@
+
 @extends('layouts.app')
 
 @section('content')
     @php
         $auditRecord = $iqf ?? null;
         $isAuditMode = (bool) ($auditRecord->is_audit ?? false);
+
+        // Ambil Master Standar Audit IQF
+        $iqfMasterStandard = $isAuditMode
+            ? \App\Models\AuditStandard::query()
+                ->where('module', 'iqf')
+                ->where('field_key', 'suhu_pusat')
+                ->active()
+                ->first()
+            : null;
+
+        // Standar suhu dan keterangan dari Master Audit
+        $iqfMasterSuhu = $iqfMasterStandard?->target_value;
+        $iqfMasterKeterangan = $iqfMasterStandard?->text_value;
+
+        // Hilangkan angka nol di belakang desimal yang tidak diperlukan.
+        // Contoh: -18.0000 menjadi -18, -18.5000 menjadi -18.5.
+        $formatAuditNumber = function ($value) {
+            if ($value === null || $value === '') {
+                return $value;
+            }
+
+            if (!is_numeric($value)) {
+                return $value;
+            }
+
+            return rtrim(rtrim((string) $value, '0'), '.');
+        };
+
+        $iqfMasterSuhuTampil = $formatAuditNumber($iqfMasterSuhu);
+
+        $auditStandardInput = function ($value) use ($isAuditMode) {
+            return $isAuditMode
+                ? app(\App\Services\AuditStandardService::class)->apply('iqf', 'suhu_pusat', $value)
+                : $value;
+        };
     @endphp
 
     <div class="container-fluid py-4">
         <div class="card shadow-sm">
             <div class="card-body">
-                <h4><i class="bi bi-pencil-square"></i> Form Edit Pengecekan Suhu Produk Setiap IQF Proses
-                    <span class="badge audit-badge ms-2" @if (!$isAuditMode) style="display:none" @endif>MODE
-                        AUDIT</span>
+                <h4>
+                    <i class="bi bi-pencil-square"></i>
+                    Form Edit Pengecekan Suhu Produk Setiap IQF Proses
+                    <span class="badge audit-badge ms-2"
+                        @if (!$isAuditMode) style="display:none" @endif>
+                        MODE AUDIT
+                    </span>
                 </h4>
+
                 @if ($isAuditMode)
                     <div class="audit-edit-context mb-4">
                         <div class="audit-breadcrumb mb-3">
@@ -36,22 +77,30 @@
                     </div>
                 @endif
 
+                <form method="POST"
+                    action="{{ route('iqf.update', $iqf->uuid) }}"
+                    enctype="multipart/form-data">
 
-                <form method="POST" action="{{ route('iqf.update', $iqf->uuid) }}" enctype="multipart/form-data">
                     @csrf
                     @method('PUT')
 
                     {{-- IDENTITAS --}}
                     <div class="card mb-3">
-                        <div class="card-header bg-primary text-white"><strong>Identitas Pemeriksaan</strong></div>
-                        <div class="card-body">
+                        <div class="card-header bg-primary text-white">
+                            <strong>Identitas Pemeriksaan</strong>
+                        </div>
 
+                        <div class="card-body">
                             <div class="row mb-3">
+
                                 {{-- TANGGAL --}}
                                 <div class="col-md-4">
                                     <label class="form-label">Tanggal</label>
-                                    <input type="date" name="date" class="form-control"
-                                        value="{{ old('date', $iqf->date) }}" required>
+                                    <input type="date"
+                                        name="date"
+                                        class="form-control"
+                                        value="{{ old('date', $iqf->date) }}"
+                                        required>
 
                                     @error('date')
                                         <small class="text-danger">{{ $message }}</small>
@@ -62,11 +111,14 @@
                                 <div class="col-md-4">
                                     <label class="form-label">Shift</label>
                                     <select name="shift" class="form-control" required>
-                                        <option value="1" {{ old('shift', $iqf->shift) == '1' ? 'selected' : '' }}>Shift 1
+                                        <option value="1" {{ old('shift', $iqf->shift) == '1' ? 'selected' : '' }}>
+                                            Shift 1
                                         </option>
-                                        <option value="2" {{ old('shift', $iqf->shift) == '2' ? 'selected' : '' }}>Shift 2
+                                        <option value="2" {{ old('shift', $iqf->shift) == '2' ? 'selected' : '' }}>
+                                            Shift 2
                                         </option>
-                                        <option value="3" {{ old('shift', $iqf->shift) == '3' ? 'selected' : '' }}>Shift 3
+                                        <option value="3" {{ old('shift', $iqf->shift) == '3' ? 'selected' : '' }}>
+                                            Shift 3
                                         </option>
                                     </select>
 
@@ -78,7 +130,9 @@
                                 {{-- IQF NO --}}
                                 <div class="col-md-4">
                                     <label class="form-label">IQF No.</label>
-                                    <input type="text" name="no_iqf" class="form-control"
+                                    <input type="text"
+                                        name="no_iqf"
+                                        class="form-control"
                                         value="{{ old('no_iqf', $iqf->no_iqf) }}">
 
                                     @error('no_iqf')
@@ -88,11 +142,16 @@
                             </div>
 
                             <div class="row mb-3">
+
                                 {{-- NAMA PRODUK --}}
                                 <div class="col-md-4">
                                     <label class="form-label">Nama Produk</label>
-                                    <select id="nama_produk" name="nama_produk" class="form-control selectpicker"
-                                        data-live-search="true" required>
+                                    <select id="nama_produk"
+                                        name="nama_produk"
+                                        class="form-control selectpicker"
+                                        data-live-search="true"
+                                        required>
+
                                         @foreach ($produks as $produk)
                                             <option value="{{ $produk->nama_produk }}"
                                                 {{ old('nama_produk', $iqf->nama_produk) == $produk->nama_produk ? 'selected' : '' }}>
@@ -109,8 +168,11 @@
                                 {{-- KODE PRODUKSI --}}
                                 <div class="col-md-4">
                                     <label class="form-label">Kode Produksi</label>
-                                    <input type="text" name="kode_produksi" class="form-control"
-                                        value="{{ old('kode_produksi', $iqf->kode_produksi) }}" required>
+                                    <input type="text"
+                                        name="kode_produksi"
+                                        class="form-control"
+                                        value="{{ old('kode_produksi', $iqf->kode_produksi) }}"
+                                        required>
 
                                     @error('kode_produksi')
                                         <small class="text-danger">{{ $message }}</small>
@@ -121,10 +183,14 @@
                                 <div class="col-md-4">
                                     <label class="form-label">Std CT (°C)</label>
                                     <select name="std_suhu" class="form-control">
-                                        <option value="-18.0" {{ old('std_suhu', $iqf->std_suhu) == '-18.0' ? 'selected' : '' }}>
-                                            -18.0</option>
-                                        <option value="-10.0" {{ old('std_suhu', $iqf->std_suhu) == '-10.0' ? 'selected' : '' }}>
-                                            -10.0</option>
+                                        <option value="-18.0"
+                                            {{ old('std_suhu', $iqf->std_suhu) == '-18.0' ? 'selected' : '' }}>
+                                            -18.0
+                                        </option>
+                                        <option value="-10.0"
+                                            {{ old('std_suhu', $iqf->std_suhu) == '-10.0' ? 'selected' : '' }}>
+                                            -10.0
+                                        </option>
                                     </select>
 
                                     @error('std_suhu')
@@ -132,15 +198,13 @@
                                     @enderror
                                 </div>
                             </div>
-
                         </div>
                     </div>
 
-
-                    {{-- SUHU --}}
+                    {{-- DATA SUHU --}}
                     @php
-                        // AMANKAN DATA SUHU
                         $safeSuhu = [];
+
                         for ($i = 0; $i < 10; $i++) {
                             $safeSuhu[$i]['value'] = $suhu_pusat[$i]['value'] ?? null;
                             $safeSuhu[$i]['ket'] = $suhu_pusat[$i]['ket'] ?? null;
@@ -158,19 +222,22 @@
                                     <tr>
                                         <th>Pukul</th>
                                         <th></th>
+
                                         @for ($i = 0; $i < 10; $i++)
                                             <th>{{ $i + 1 }}</th>
                                         @endfor
+
                                         <th>X</th>
                                     </tr>
                                 </thead>
 
                                 <tbody>
-
-                                    {{-- SUHU --}}
+                                    {{-- BARIS SUHU --}}
                                     <tr>
                                         <td rowspan="2">
-                                            <input type="time" name="pukul" class="form-control form-control-sm"
+                                            <input type="time"
+                                                name="pukul"
+                                                class="form-control form-control-sm"
                                                 value="{{ old('pukul', $iqf->pukul) }}">
 
                                             @error('pukul')
@@ -181,11 +248,31 @@
                                         <td>Suhu</td>
 
                                         @for ($i = 0; $i < 10; $i++)
+                                            @php
+                                                // Utamakan nilai lama atau nilai suhu yang sudah tersimpan.
+                                                $nilaiSuhu = old(
+                                                    "suhu_pusat.$i.value",
+                                                    $safeSuhu[$i]['value']
+                                                );
+
+                                                // Jika suhu masih kosong pada snapshot Audit,
+                                                // gunakan standar suhu dari Master Audit.
+                                                if (
+                                                    $isAuditMode &&
+                                                    ($nilaiSuhu === null || $nilaiSuhu === '') &&
+                                                    is_numeric($iqfMasterSuhu)
+                                                ) {
+                                                    $nilaiSuhu = $iqfMasterSuhuTampil;
+                                                }
+                                            @endphp
+
                                             <td>
-                                                <input type="number" step="0.1"
+                                                <input type="number"
+                                                    step="0.1"
                                                     name="suhu_pusat[{{ $i }}][value]"
                                                     class="form-control form-control-sm"
-                                                    value="{{ old("suhu_pusat.$i.value", $safeSuhu[$i]['value']) }}">
+                                                    value="{{ $auditStandardInput($nilaiSuhu) }}">
+
                                                 @error("suhu_pusat.$i.value")
                                                     <small class="text-danger">{{ $message }}</small>
                                                 @enderror
@@ -193,7 +280,9 @@
                                         @endfor
 
                                         <td rowspan="2">
-                                            <input type="number" step="0.01" name="average"
+                                            <input type="number"
+                                                step="0.01"
+                                                name="average"
                                                 class="form-control form-control-sm"
                                                 value="{{ old('average', $iqf->average) }}">
 
@@ -203,15 +292,19 @@
                                         </td>
                                     </tr>
 
-                                    {{-- KETERANGAN --}}
+                                    {{-- BARIS KETERANGAN --}}
                                     <tr>
                                         <td>Keterangan</td>
 
                                         @for ($i = 0; $i < 10; $i++)
                                             <td>
-                                                <input type="text" name="suhu_pusat[{{ $i }}][ket]"
+                                                <input type="text"
+                                                    name="suhu_pusat[{{ $i }}][ket]"
                                                     class="form-control form-control-sm"
-                                                    value="{{ old("suhu_pusat.$i.ket", $safeSuhu[$i]['ket']) }}">
+                                                    value="{{ old(
+                                                        "suhu_pusat.$i.ket",
+                                                        $safeSuhu[$i]['ket'] ?: ($iqfMasterKeterangan ?? '')
+                                                    ) }}">
 
                                                 @error("suhu_pusat.$i.ket")
                                                     <small class="text-danger">{{ $message }}</small>
@@ -219,7 +312,6 @@
                                             </td>
                                         @endfor
                                     </tr>
-
                                 </tbody>
                             </table>
                         </div>
@@ -227,27 +319,42 @@
 
                     {{-- NOTES --}}
                     <div class="card mb-3">
-                        <div class="card-header bg-light"><strong>Problem</strong></div>
+                        <div class="card-header bg-light">
+                            <strong>Problem</strong>
+                        </div>
+
                         <div class="card-body">
-                            <textarea name="problem" class="form-control" rows="3">{{ old('problem', $iqf->problem) }}</textarea>
+                            <textarea name="problem"
+                                class="form-control"
+                                rows="3">{{ old('problem', $iqf->problem) }}</textarea>
 
                             @error('problem')
                                 <small class="text-danger">{{ $message }}</small>
                             @enderror
                         </div>
 
-                        <div class="card-header bg-light"><strong>Tindakan Koreksi</strong></div>
+                        <div class="card-header bg-light">
+                            <strong>Tindakan Koreksi</strong>
+                        </div>
+
                         <div class="card-body">
-                            <textarea name="tindakan_koreksi" class="form-control" rows="3">{{ old('tindakan_koreksi', $iqf->tindakan_koreksi) }}</textarea>
+                            <textarea name="tindakan_koreksi"
+                                class="form-control"
+                                rows="3">{{ old('tindakan_koreksi', $iqf->tindakan_koreksi) }}</textarea>
 
                             @error('tindakan_koreksi')
                                 <small class="text-danger">{{ $message }}</small>
                             @enderror
                         </div>
 
-                        <div class="card-header bg-light"><strong>Catatan</strong></div>
+                        <div class="card-header bg-light">
+                            <strong>Catatan</strong>
+                        </div>
+
                         <div class="card-body">
-                            <textarea name="catatan" class="form-control" rows="3">{{ old('catatan', $iqf->catatan) }}</textarea>
+                            <textarea name="catatan"
+                                class="form-control"
+                                rows="3">{{ old('catatan', $iqf->catatan) }}</textarea>
 
                             @error('catatan')
                                 <small class="text-danger">{{ $message }}</small>
@@ -255,17 +362,16 @@
                         </div>
                     </div>
 
-
                     {{-- TOMBOL --}}
                     <div class="d-flex justify-content-between mt-3">
                         <button class="btn btn-success w-auto">
                             <i class="bi bi-save"></i> Update
                         </button>
+
                         <a href="{{ route('iqf.index') }}" class="btn btn-secondary w-auto">
                             <i class="bi bi-arrow-left"></i> Kembali
                         </a>
                     </div>
-
                 </form>
             </div>
         </div>
@@ -284,32 +390,52 @@
     {{-- AUTO HITUNG AVERAGE --}}
     <script>
         document.addEventListener('DOMContentLoaded', function() {
-            let avgInput = document.querySelector('input[name="average"]');
+            const avgInput = document.querySelector('input[name="average"]');
+
+            function formatNumber(value, decimalPlaces = 2) {
+                return Number(value)
+                    .toFixed(decimalPlaces)
+                    .replace(/(\.\d*?[1-9])0+$/, '$1')
+                    .replace(/\.0+$/, '');
+            }
 
             function calculateAverage() {
-                let sum = 0,
-                    count = 0;
+                let sum = 0;
+                let count = 0;
 
                 for (let i = 0; i < 10; i++) {
-                    let input = document.querySelector(`input[name="suhu_pusat[${i}][value]"]`);
-                    let val = parseFloat(input.value);
+                    const input = document.querySelector(
+                        `input[name="suhu_pusat[${i}][value]"]`
+                    );
+
+                    if (!input || String(input.value).trim() === '') {
+                        continue;
+                    }
+
+                    const val = parseFloat(input.value);
 
                     if (!isNaN(val)) {
                         sum += val;
                         count++;
                     }
                 }
-                avgInput.value = count > 0 ? (sum / count).toFixed(2) : '';
+
+                if (avgInput) {
+                    avgInput.value = count > 0 ? formatNumber(sum / count, 2) : '';
+                }
             }
 
             for (let i = 0; i < 10; i++) {
-                document
-                    .querySelector(`input[name="suhu_pusat[${i}][value]"]`)
-                    .addEventListener('input', calculateAverage);
+                const input = document.querySelector(
+                    `input[name="suhu_pusat[${i}][value]"]`
+                );
+
+                if (input) {
+                    input.addEventListener('input', calculateAverage);
+                }
             }
         });
     </script>
-
 
     <style>
         .audit-badge {
@@ -368,48 +494,85 @@
         }
     </style>
 
-
     {{-- PENYESUAIAN OTOMATIS KHUSUS MODE AUDIT IQF --}}
     @if ($isAuditMode)
         <script>
             document.addEventListener('DOMContentLoaded', function() {
                 const form = document.querySelector('form[action*="iqf"]');
-                if (!form || form.dataset.iqfAuditAdjusted === '1') return;
+
+                if (!form || form.dataset.iqfAuditAdjusted === '1') {
+                    return;
+                }
+
                 form.dataset.iqfAuditAdjusted = '1';
 
-                const standardInput = form.querySelector('[name="std_suhu"]');
-                if (!standardInput || String(standardInput.value).trim() === '') return;
+                const formatNumber = function(value, decimalPlaces = 1) {
+                    return Number(value)
+                        .toFixed(decimalPlaces)
+                        .replace(/(\.\d*?[1-9])0+$/, '$1')
+                        .replace(/\.0+$/, '');
+                };
 
-                const standard = Number(String(standardInput.value).replace(',', '.'));
-                if (!Number.isFinite(standard)) return;
+                // Standar suhu Master Audit untuk 10 titik suhu.
+                const masterStandard = @json($iqfMasterSuhuTampil);
+
+                if (masterStandard === null || masterStandard === '') {
+                    return;
+                }
+
+                const standard = Number(String(masterStandard).replace(',', '.'));
+
+                if (!Number.isFinite(standard)) {
+                    return;
+                }
 
                 let adjusted = 0;
                 let total = 0;
                 let sum = 0;
 
                 for (let i = 0; i < 10; i++) {
-                    const input = form.querySelector(`[name="suhu_pusat[${i}][value]"]`);
-                    if (!input || String(input.value).trim() === '') continue;
+                    const input = form.querySelector(
+                        `[name="suhu_pusat[${i}][value]"]`
+                    );
 
-                    const actual = Number(String(input.value).replace(',', '.'));
-                    if (!Number.isFinite(actual)) continue;
+                    if (!input || String(input.value).trim() === '') {
+                        continue;
+                    }
 
-                    // Suhu produk harus sama dengan atau lebih dingin dari Std CT.
+                    const actual = Number(
+                        String(input.value).replace(',', '.')
+                    );
+
+                    if (!Number.isFinite(actual)) {
+                        continue;
+                    }
+
+                    // Suhu produk harus sama dengan atau lebih dingin
+                    // dari standar Master Audit.
                     // Nilai yang sudah memenuhi standar tidak diubah.
                     if (actual > standard) {
-                        input.value = standard.toFixed(1);
+                        // Tidak menggunakan toFixed(1), agar -18 tetap -18,
+                        // bukan -18.0.
+                        input.value = formatNumber(standard, 4);
+
                         input.dispatchEvent(new Event('input', {
                             bubbles: true
                         }));
+
                         input.dispatchEvent(new Event('change', {
                             bubbles: true
                         }));
+
                         input.classList.add('border-warning');
-                        input.title = 'Disesuaikan ke Std CT pada Mode Audit';
+                        input.title = 'Disesuaikan ke standar pada Mode Audit';
+
                         adjusted++;
                     }
 
-                    const finalValue = Number(String(input.value).replace(',', '.'));
+                    const finalValue = Number(
+                        String(input.value).replace(',', '.')
+                    );
+
                     if (Number.isFinite(finalValue)) {
                         sum += finalValue;
                         total++;
@@ -417,11 +580,12 @@
                 }
 
                 // Average merupakan nilai turunan dari 10 titik suhu aktual.
-                // Perbarui hanya jika ada setidaknya satu nilai suhu yang terisi valid.
                 if (total > 0) {
                     const averageInput = form.querySelector('[name="average"]');
+
                     if (averageInput) {
-                        averageInput.value = (sum / total).toFixed(2);
+                        averageInput.value = formatNumber(sum / total, 2);
+
                         averageInput.dispatchEvent(new Event('change', {
                             bubbles: true
                         }));
@@ -430,12 +594,19 @@
 
                 if (adjusted > 0) {
                     const note = document.createElement('div');
+
                     note.className = 'alert alert-warning mt-3';
-                    note.innerHTML =
-                        `<strong>Penyesuaian Audit IQF:</strong> ${adjusted} titik suhu yang lebih hangat dari Std CT (${standard.toFixed(1)} °C) disesuaikan ke nilai standar. Suhu yang sudah memenuhi standar dan input kosong tetap dipertahankan.`;
+
+                    note.textContent =
+                        `${adjusted} titik suhu yang lebih hangat dari standar Master Audit (${formatNumber(standard, 4)} °C) disesuaikan ke nilai standar. Suhu yang sudah memenuhi standar dan input kosong tetap dipertahankan.`;
+
                     const firstCard = form.querySelector('.card');
-                    if (firstCard) firstCard.parentNode.insertBefore(note, firstCard);
-                    else form.prepend(note);
+
+                    if (firstCard) {
+                        firstCard.parentNode.insertBefore(note, firstCard);
+                    } else {
+                        form.prepend(note);
+                    }
                 }
             });
         </script>

@@ -202,14 +202,24 @@ class MesinController extends Controller
         $standar_setting  = $request->input('standar_setting', []);
         $aktual           = $request->input('aktual', []);
 
-        // gabung array jadi json
+        $masterMachineRules = $isAudit
+            ? app(\App\Services\AuditStandardService::class)->rules('mesin', 'standar_setting')
+            : [];
+
+        // Gabungkan array; pada Mode Audit standar dan aktual mengikuti Master Standar Audit.
         $verif_mesin = [];
         foreach ($nama_mesin as $i => $nm) {
             if (!empty($nm)) {
+                $standardValue = array_key_exists($nm, $masterMachineRules)
+                    ? $masterMachineRules[$nm]
+                    : ($standar_setting[$i] ?? null);
+                $actualValue = $isAudit && $standardValue !== null && $standardValue !== ''
+                    ? $standardValue
+                    : ($aktual[$i] ?? null);
                 $verif_mesin[] = [
                     'nama_mesin'       => $nm,
-                    'standar_setting'  => $standar_setting[$i] ?? null,
-                    'aktual'           => $aktual[$i] ?? null,
+                    'standar_setting'  => $standardValue,
+                    'aktual'           => $actualValue,
                 ];
             }
         }

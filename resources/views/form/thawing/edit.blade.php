@@ -1,6 +1,19 @@
 @extends('layouts.app')
 
 @section('content')
+    @php
+        $auditSuhuProduk = $thawing->suhu_produk;
+        if ($isAudit && $auditSuhuProduk !== null && $auditSuhuProduk !== '') {
+            $auditSuhuProduk = app(\App\Services\AuditStandardService::class)->apply(
+                'thawing',
+                'suhu_produk',
+                $auditSuhuProduk,
+                5,
+                10,
+                true,
+            );
+        }
+    @endphp
     <div class="container-fluid py-4">
         <div class="card shadow-sm">
             <div class="card-body">
@@ -286,7 +299,7 @@
                                         Suhu Produk (5-10°C)
                                     </label>
                                     <input type="number" id="suhu_produk" name="suhu_produk" class="form-control"
-                                        step="any" value="{{ old('suhu_produk', $thawing->suhu_produk) }}">
+                                        step="any" value="{{ old('suhu_produk', $auditSuhuProduk) }}">
                                 </div>
                             </div>
                         </div>
@@ -377,104 +390,4 @@
             vertical-align: middle;
         }
     </style>
-
-    {{-- SCRIPT KHUSUS AUDIT THAWING --}}
-    @if ($isAudit)
-        <script>
-            (function() {
-
-                function adjustThawingAudit() {
-
-                    const form = document.querySelector('form[action*="thawing"]');
-
-                    if (!form || form.dataset.thawingAuditAdjusted === '1') {
-                        return;
-                    }
-
-                    form.dataset.thawingAuditAdjusted = '1';
-
-                    // Standar suhu produk Thawing
-                    const minimum = 5;
-                    const maximum = 10;
-                    const standard = 7.5;
-
-                    const input = form.querySelector('[name="suhu_produk"]');
-
-                    // Nilai kosong tidak boleh diisi otomatis
-                    if (!input || String(input.value).trim() === '') {
-                        return;
-                    }
-
-                    const actual = Number(
-                        String(input.value).replace(',', '.')
-                    );
-
-                    if (!Number.isFinite(actual)) {
-                        return;
-                    }
-
-                    let changed = false;
-
-                    // Hanya nilai di luar rentang yang disesuaikan
-                    if (actual < minimum || actual > maximum) {
-
-                        input.value = String(standard);
-
-                        input.dispatchEvent(new Event('input', {
-                            bubbles: true
-                        }));
-
-                        input.dispatchEvent(new Event('change', {
-                            bubbles: true
-                        }));
-
-                        input.classList.add('border-warning');
-
-                        input.title =
-                            'Disesuaikan menjadi 7,5°C berdasarkan standar 5–10°C';
-
-                        changed = true;
-                    }
-
-                    // Tampilkan informasi jika ada penyesuaian
-                    if (changed) {
-
-                        const notice = document.createElement('div');
-
-                        notice.className = 'alert alert-warning mt-3';
-
-                        notice.innerHTML = `
-                <strong>Penyesuaian Audit:</strong>
-                Suhu Produk yang berada di luar rentang 5–10°C
-                telah disesuaikan menjadi 7,5°C.
-                Nilai aktual yang sudah sesuai tetap dipertahankan.
-            `;
-
-                        const firstCard = form.querySelector('.card');
-
-                        if (firstCard) {
-                            firstCard.parentNode.insertBefore(notice, firstCard);
-                        } else {
-                            form.prepend(notice);
-                        }
-                    }
-                }
-
-                // Menangani kondisi DOM belum selesai dimuat
-                if (document.readyState === 'loading') {
-
-                    document.addEventListener(
-                        'DOMContentLoaded',
-                        adjustThawingAudit
-                    );
-
-                } else {
-
-                    adjustThawingAudit();
-
-                }
-
-            })();
-        </script>
-    @endif
 @endsection

@@ -26,15 +26,16 @@
                 <div class="d-flex justify-content-between align-items-center mb-4">
                     <h3><i class="bi bi-list-check"></i> Data Pemusnahan Barang/Produk</h3>
                     <div class="d-flex align-items-center gap-2">
-                        <a href="{{ route('pemusnahan.create') }}" class="btn btn-success mr-1">
-                            <i class="bi bi-plus-circle"></i> Tambah
-                        </a>
-
+                        @if (in_array($type_user, [0, 2, 4, 8]))
+                            <a href="{{ route('pemusnahan.create') }}" class="btn btn-success mr-1">
+                                <i class="bi bi-plus-circle"></i> Tambah
+                            </a>
+                        @endif
                         @if (in_array($type_user, [0, 2, 8]))
                             <a href="{{ route('pemusnahan.audit') }}" class="btn btn-audit m-1">
                                 <i class="bi bi-clipboard-check"></i> Audit Data
                             </a>
-                        
+
                             <a href="{{ route('pemusnahan.recyclebin') }}" class="btn btn-secondary mr-1">
                                 <i class="bi bi-trash"></i> Recycle Bin
                             </a>

@@ -4,6 +4,16 @@
     @php
         $auditRecord = $tahapan ?? null;
         $isAuditMode = (bool) ($auditRecord->is_audit ?? false);
+        $auditStandardService = app(\App\Services\AuditStandardService::class);
+        $auditTahapanValue = function ($field, $value, $min = -20, $max = -18) use (
+            $isAuditMode,
+            $auditStandardService,
+        ) {
+            if (!$isAuditMode) {
+                return $value;
+            }
+            return $auditStandardService->apply('tahapan', $field, $value, $min, $max, true);
+        };
     @endphp
 
     <div class="container-fluid py-4">
@@ -330,7 +340,7 @@
                                                 <td>
                                                     <input type="number" name="suhu_keluar_iqf[{{ $i }}]"
                                                         class="form-control form-control-sm" step="0.1"
-                                                        value="{{ old("suhu_keluar_iqf.$i", $keluar_iqf[$i] ?? '') }}">
+                                                        value="{{ old("suhu_keluar_iqf.$i", $auditTahapanValue('suhu_keluar_iqf', $keluar_iqf[$i] ?? '')) }}">
                                                 </td>
 
                                                 <td>
@@ -367,7 +377,7 @@
                                                     <td id="cs-cell" rowspan="{{ $totalRow }}">
                                                         <input type="number" name="suhu_cs"
                                                             class="form-control form-control-sm" step="0.1"
-                                                            value="{{ old('suhu_cs', $tahapan->suhu_cs) }}">
+                                                            value="{{ old('suhu_cs', $auditTahapanValue('suhu_cs', $tahapan->suhu_cs)) }}">
                                                     </td>
                                                 @endif
 
@@ -694,102 +704,5 @@
 
             </div>
         </div>
-
-        <script>
-            (function() {
-
-                function adjustTahapanAudit() {
-
-                    const form = document.querySelector('form[action*="tahapan"]') ||
-                        document.querySelector('.container-fluid form');
-
-                    if (!form || form.dataset.tahapanAuditAdjusted === '1') {
-                        return;
-                    }
-
-                    form.dataset.tahapanAuditAdjusted = '1';
-
-                    let changed = 0;
-
-                    const minimum = -20;
-                    const maximum = -18;
-                    const standard = -19;
-
-                    function adjustInput(input) {
-
-                        if (!input) return;
-
-                        const rawValue = String(input.value).trim();
-
-                        // Nilai kosong tidak diisi.
-                        if (rawValue === '') return;
-
-                        const actual = Number(rawValue.replace(',', '.'));
-
-                        if (!Number.isFinite(actual)) return;
-
-                        // Sesuaikan hanya jika di luar rentang SOP.
-                        if (actual < minimum || actual > maximum) {
-
-                            input.value = String(standard);
-
-                            input.dispatchEvent(new Event('input', {
-                                bubbles: true
-                            }));
-
-                            input.dispatchEvent(new Event('change', {
-                                bubbles: true
-                            }));
-
-                            input.classList.add('border-warning');
-
-                            input.title =
-                                'Disesuaikan menjadi -19°C berdasarkan standar SOP -19 ± 1°C';
-
-                            changed++;
-                        }
-                    }
-
-                    // Suhu Keluar IQF: seluruh baris.
-                    form.querySelectorAll('[name^="suhu_keluar_iqf["]')
-                        .forEach(function(input) {
-                            adjustInput(input);
-                        });
-
-                    // Suhu Cold Storage.
-                    adjustInput(form.querySelector('[name="suhu_cs"]'));
-
-                    // Tampilkan informasi jika ada penyesuaian.
-                    if (changed > 0) {
-
-                        const notice = document.createElement('div');
-
-                        notice.className = 'alert alert-warning mt-3';
-
-                        notice.innerHTML =
-                            '<strong>Penyesuaian Audit:</strong> ' +
-                            changed +
-                            ' nilai suhu yang berada di luar rentang SOP -19 ± 1°C ' +
-                            'telah disesuaikan menjadi -19°C. ' +
-                            'Nilai yang sudah sesuai dan nilai kosong tetap dipertahankan.';
-
-                        const firstCard = form.querySelector('.card');
-
-                        if (firstCard) {
-                            firstCard.parentNode.insertBefore(notice, firstCard);
-                        } else {
-                            form.prepend(notice);
-                        }
-                    }
-                }
-
-                if (document.readyState === 'loading') {
-                    document.addEventListener('DOMContentLoaded', adjustTahapanAudit);
-                } else {
-                    adjustTahapanAudit();
-                }
-
-            })();
-        </script>
     @endif
 @endsection

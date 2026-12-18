@@ -1,6 +1,11 @@
 @extends('layouts.app')
 
 @section('content')
+    @php
+        $auditStandardInput = function ($field, $value) use ($isAudit) {
+            return $isAudit ? app(\App\Services\AuditStandardService::class)->apply('rice', $field, $value) : $value;
+        };
+    @endphp
     <div class="container-fluid py-4">
         <div class="card shadow-sm">
             <div class="card-body">
@@ -233,7 +238,7 @@
                                         @foreach ($cookerData as $i => $cooker)
                                             <td>
                                                 <input type="number" name="cooker[{{ $i }}][suhu_produk]"
-                                                    value="{{ $cooker['suhu_produk'] ?? '' }}"
+                                                    value="{{ $auditStandardInput('suhu_produk', $cooker['suhu_produk'] ?? '') }}"
                                                     class="form-control form-control-sm" step="0.01">
                                             </td>
                                         @endforeach
@@ -247,7 +252,7 @@
                                         @foreach ($cookerData as $i => $cooker)
                                             <td>
                                                 <input type="number" name="cooker[{{ $i }}][suhu_after]"
-                                                    value="{{ $cooker['suhu_after'] ?? '' }}"
+                                                    value="{{ $auditStandardInput('suhu_after', $cooker['suhu_after'] ?? '') }}"
                                                     class="form-control form-control-sm" step="0.01">
                                             </td>
                                         @endforeach
@@ -259,7 +264,7 @@
                                         @foreach ($cookerData as $i => $cooker)
                                             <td>
                                                 <input type="number" name="cooker[{{ $i }}][suhu_vacuum]"
-                                                    value="{{ $cooker['suhu_vacuum'] ?? '' }}"
+                                                    value="{{ $auditStandardInput('suhu_vacuum', $cooker['suhu_vacuum'] ?? '') }}"
                                                     class="form-control form-control-sm" step="0.01">
                                             </td>
                                         @endforeach

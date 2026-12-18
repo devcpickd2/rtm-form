@@ -246,6 +246,17 @@ class CookingController extends Controller
             'pemasakan'     => 'nullable|array',
         ]);
 
+        $pemasakanInput = $request->input('pemasakan', []);
+        if ($isAudit && is_array($pemasakanInput)) {
+            $masterRules = app(\App\Services\AuditStandardService::class)->rules('cooking_kettle', 'suhu_pusat_produk');
+            foreach ($pemasakanInput as &$row) {
+                if (!is_array($row)) continue;
+                $ruleKey = trim((string) $request->input('sub_produk')) . '|' . trim((string) ($row['suhu_pusat_menit'] ?? ''));
+                if (array_key_exists($ruleKey, $masterRules)) $row['suhu_pusat'] = $masterRules[$ruleKey];
+            }
+            unset($row);
+        }
+
         $data = [
             'date'             => $request->date,
             'shift'            => $request->shift,
@@ -259,7 +270,7 @@ class CookingController extends Controller
             'catatan'          => json_encode($request->input('catatan', []), JSON_UNESCAPED_UNICODE),
             'username_updated' => $username_updated,
             'nama_produksi'    => $nama_produksi,
-            'pemasakan'        => json_encode($request->input('pemasakan', []), JSON_UNESCAPED_UNICODE),
+            'pemasakan'        => json_encode($pemasakanInput, JSON_UNESCAPED_UNICODE),
         ];
 
         $data['username_updated'] = Auth::user()->username;

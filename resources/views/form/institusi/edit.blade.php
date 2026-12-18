@@ -5,6 +5,7 @@
 @php
     $auditRecord = $institusi ?? null;
     $isAuditMode = (bool) ($auditRecord->is_audit ?? false);
+    $institusiKeteranganStandard = $isAuditMode ? app(\App\Services\AuditStandardService::class)->text('institusi', 'keterangan') : null;
 @endphp
 
 <div class="container-fluid py-4">
@@ -149,7 +150,7 @@
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label">Keterangan</label>
-                                <input type="text" id="keterangan" name="keterangan" value="{{ $institusi->keterangan }}" class="form-control">
+                                <input type="text" id="keterangan" name="keterangan" value="{{ old('keterangan', $institusiKeteranganStandard ?? $institusi->keterangan) }}" class="form-control">
                             </div>
                         </div>
                     </div>

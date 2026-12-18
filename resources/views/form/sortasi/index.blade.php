@@ -26,9 +26,11 @@
                 <div class="d-flex justify-content-between align-items-center mb-4">
                     <h3><i class="bi bi-list-check"></i> Data Sortasi Bahan Baku yang Tidak Sesuai</h3>
                     <div class="d-flex gap-2">
-                        <a href="{{ route('sortasi.create') }}" class="btn btn-success m-1">
-                            <i class="bi bi-plus-circle"></i> Tambah
-                        </a>
+                        @if (in_array($type_user, [0, 2, 4, 8]))
+                            <a href="{{ route('sortasi.create') }}" class="btn btn-success m-1">
+                                <i class="bi bi-plus-circle"></i> Tambah
+                            </a>
+                        @endif
                         @if (in_array($type_user, [0, 2, 8]))
                             <a href="{{ route('sortasi.audit') }}" class="btn btn-audit m-1">
                                 <i class="bi bi-clipboard-check"></i> Data Audit
@@ -164,41 +166,49 @@
                                     </td>
 
                                     <td class="text-center align-middle">
-    @if ((string) $dep->status_produksi !== '1')
-        <span class="fw-bold text-success">Created</span>
-    @elseif ((string) $dep->status_spv === '1')
-        <span class="fw-bold text-success">Verified</span>
-    @elseif ((string) $dep->status_spv === '2')
-        <a href="javascript:void(0);"
-            data-bs-toggle="modal"
-            data-bs-target="#revisionModal{{ $dep->uuid }}"
-            class="badge bg-danger text-white text-decoration-none px-3 py-2">Revision</a>
-        <div class="modal fade" id="revisionModal{{ $dep->uuid }}" tabindex="-1"
-            aria-labelledby="revisionModalLabel{{ $dep->uuid }}" aria-hidden="true">
-            <div class="modal-dialog modal-dialog-centered">
-                <div class="modal-content">
-                    <div class="modal-header bg-danger text-white">
-                        <h5 class="modal-title" id="revisionModalLabel{{ $dep->uuid }}">Detail Revisi</h5>
-                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-                    </div>
-                    <div class="modal-body text-start">
-                        <p class="mb-1"><strong>Status:</strong> Revision</p>
-                        <p class="mb-0"><strong>Catatan:</strong> {{ $dep->catatan_spv ?? '-' }}</p>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Tutup</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    @else
-        <span class="fw-bold text-success">Approved</span>
-    @endif
-</td>
+                                        @if ((string) $dep->status_produksi !== '1')
+                                            <span class="fw-bold text-success">Created</span>
+                                        @elseif ((string) $dep->status_spv === '1')
+                                            <span class="fw-bold text-success">Verified</span>
+                                        @elseif ((string) $dep->status_spv === '2')
+                                            <a href="javascript:void(0);" data-bs-toggle="modal"
+                                                data-bs-target="#revisionModal{{ $dep->uuid }}"
+                                                class="badge bg-danger text-white text-decoration-none px-3 py-2">Revision</a>
+                                            <div class="modal fade" id="revisionModal{{ $dep->uuid }}" tabindex="-1"
+                                                aria-labelledby="revisionModalLabel{{ $dep->uuid }}" aria-hidden="true">
+                                                <div class="modal-dialog modal-dialog-centered">
+                                                    <div class="modal-content">
+                                                        <div class="modal-header bg-danger text-white">
+                                                            <h5 class="modal-title"
+                                                                id="revisionModalLabel{{ $dep->uuid }}">Detail Revisi
+                                                            </h5>
+                                                            <button type="button" class="btn-close btn-close-white"
+                                                                data-bs-dismiss="modal" aria-label="Close"></button>
+                                                        </div>
+                                                        <div class="modal-body text-start">
+                                                            <p class="mb-1"><strong>Status:</strong> Revision</p>
+                                                            <p class="mb-0"><strong>Catatan:</strong>
+                                                                {{ $dep->catatan_spv ?? '-' }}</p>
+                                                        </div>
+                                                        <div class="modal-footer">
+                                                            <button type="button" class="btn btn-secondary btn-sm"
+                                                                data-bs-dismiss="modal">Tutup</button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        @else
+                                            <span class="fw-bold text-success">Approved</span>
+                                        @endif
+                                    </td>
 
                                     <td class="text-center">
-                                        @if (auth()->check() && in_array((int) auth()->user()->type_user, [0, 3]) && (string) $dep->status_produksi !== '1' && !(bool) $dep->is_audit)
-                                            <form action="{{ route('sortasi.setujui', $dep->uuid) }}" method="POST" class="d-inline">
+                                        @if (auth()->check() &&
+                                                in_array((int) auth()->user()->type_user, [0, 3]) &&
+                                                (string) $dep->status_produksi !== '1' &&
+                                                !(bool) $dep->is_audit)
+                                            <form action="{{ route('sortasi.setujui', $dep->uuid) }}" method="POST"
+                                                class="d-inline">
                                                 @csrf
                                                 <button type="submit" class="btn btn-success btn-sm me-1"
                                                     onclick="return confirm('Setujui data ini?')">
@@ -211,17 +221,16 @@
                                             <i class="bi bi-pencil"></i> Update
                                         </a>
                                         @if (in_array($type_user, [0, 2, 8]))
-                                            @if (
-    in_array((int) $type_user, [0, 2, 8]) &&
-    (string) $dep->status_produksi === '1' &&
-    (string) $dep->status_spv !== '1' &&
-    !(bool) $dep->is_audit
-)
-    <button type="button" class="btn btn-primary btn-sm fw-bold shadow-sm"
-                                                data-bs-toggle="modal" data-bs-target="#verifyModal{{ $dep->uuid }}">
-                                                <i class="bi bi-shield-check me-1"></i> Verifikasi
-                                            </button>
-@endif
+                                            @if (in_array((int) $type_user, [0, 2, 8]) &&
+                                                    (string) $dep->status_produksi === '1' &&
+                                                    (string) $dep->status_spv !== '1' &&
+                                                    !(bool) $dep->is_audit)
+                                                <button type="button" class="btn btn-primary btn-sm fw-bold shadow-sm"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#verifyModal{{ $dep->uuid }}">
+                                                    <i class="bi bi-shield-check me-1"></i> Verifikasi
+                                                </button>
+                                            @endif
 
                                             <div class="modal fade" id="verifyModal{{ $dep->uuid }}" tabindex="-1"
                                                 aria-labelledby="verifyModalLabel{{ $dep->uuid }}" aria-hidden="true">
@@ -317,13 +326,13 @@
                                             </div>
                                         @endif
                                         <!--  <form action="{{ route('sortasi.destroy', $dep->uuid) }}" method="POST" class="d-inline">
-                                                            @csrf
-                                                            @method('DELETE')
-                                                            <button type="submit" class="btn btn-danger btn-sm"
-                                                            onclick="return confirm('Yakin ingin menghapus?')">
-                                                            <i class="bi bi-trash"></i> Hapus
-                                                        </button>
-                                                    </form> -->
+                                                                    @csrf
+                                                                    @method('DELETE')
+                                                                    <button type="submit" class="btn btn-danger btn-sm"
+                                                                    onclick="return confirm('Yakin ingin menghapus?')">
+                                                                    <i class="bi bi-trash"></i> Hapus
+                                                                </button>
+                                                            </form> -->
                                     </td>
                                 </tr>
                             @empty

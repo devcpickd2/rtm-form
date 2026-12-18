@@ -175,8 +175,23 @@ class Kebersihan_ruangController extends Controller
             'ds'
         ];
 
+        $conditionDefault = $isAudit
+            ? app(\App\Services\AuditStandardService::class)->text('kebersihan_ruang', 'kondisi_default')
+            : null;
         foreach ($areas as $area) {
-            $data[$area] = $request->input($area, []);
+            $rows = $request->input($area, []);
+            if ($isAudit && is_array($rows)) {
+                foreach ($rows as &$row) {
+                    if (!is_array($row)) continue;
+                    if ($conditionDefault !== null && empty($row['kondisi'])) $row['kondisi'] = $conditionDefault;
+                    if (empty($row['lokasi'])) {
+                        $row['masalah'] = null;
+                        $row['tindakan'] = null;
+                    }
+                }
+                unset($row);
+            }
+            $data[$area] = $rows;
         }
 
         $kebersihan_ruang->update($data);
