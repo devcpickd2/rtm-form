@@ -15,6 +15,8 @@ return Application::configure(basePath: dirname(__DIR__))
 
     // ===== Middleware Global =====
     ->withMiddleware(function (Middleware $middleware): void {
+        // Tolak halaman create dan endpoint store saat Mode Audit aktif.
+        $middleware->web(append: [\App\Http\Middleware\BlockAuditCreate::class]);
         // Middleware global, semua request akan melewati sini
         // Contoh default:
         // $middleware->push(\App\Http\Middleware\TrustProxies::class);

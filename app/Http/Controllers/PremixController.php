@@ -15,9 +15,7 @@ class PremixController extends Controller
 
     public function index(Request $request)
     {
-        if (Auth::check() && (int) Auth::user()->type_user === 5) {
-            return redirect()->route('premix.audit');
-        }
+
 
         $search = $request->input('search');
         $date = $request->input('date');

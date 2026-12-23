@@ -14,9 +14,7 @@ class Sample_retainController extends Controller
 
     public function index(Request $request)
     {
-        if ((int) Auth::user()->type_user === 5) {
-            return redirect()->route('sample_retain.audit');
-        }
+
 
         $search = $request->input('search');
 

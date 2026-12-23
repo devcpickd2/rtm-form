@@ -60,6 +60,12 @@ class Suhu extends Model
 
     protected $dates = ['deleted_at'];
 
+    protected static function booted(): void
+    {
+        static::addGlobalScope('operasional', function ($query) {
+            \App\Models\Scopes\AuditModeScope::apply($query);
+        });
+    }
 
     /**
      * Membuat salinan data ke tabel yang sama sebagai Data Audit.
@@ -76,7 +82,8 @@ class Suhu extends Model
             }
 
             // Cek apakah salinan Audit sudah ada.
-            $existing = self::where('source_uuid', $this->uuid)
+            $existing = self::withoutGlobalScope('operasional')
+                ->where('source_uuid', $this->uuid)
                 ->where('is_audit', true)
                 ->first();
 

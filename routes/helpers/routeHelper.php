@@ -57,8 +57,10 @@ if (!function_exists('registerFormRoutes')) {
 
             // EXPORT PDF AUDIT
             if (method_exists($controller, 'exportPdfAudit')) {
-                Route::get('export-pdf-audit', [$controller, 'exportPdfAudit'])
-                    ->name('exportPdfAudit');
+                Route::get('export-pdf-audit', [$controller, 'exportPdfAudit'])->name('exportPdfAudit');
+            } elseif (method_exists($controller, 'exportPdf')) {
+                // Fallback: model dengan AuditModeScope otomatis membatasi data auditor ke is_audit=1.
+                Route::get('export-pdf-audit', [$controller, 'exportPdf'])->name('exportPdfAudit');
             }
 
             // EXPORT EXCEL OPERASIONAL
@@ -69,8 +71,10 @@ if (!function_exists('registerFormRoutes')) {
 
             // EXPORT EXCEL AUDIT
             if (method_exists($controller, 'exportExcelAudit')) {
-                Route::get('export-excel-audit', [$controller, 'exportExcelAudit'])
-                    ->name('exportExcelAudit');
+                Route::get('export-excel-audit', [$controller, 'exportExcelAudit'])->name('exportExcelAudit');
+            } elseif (method_exists($controller, 'exportExcel')) {
+                // Fallback mengikuti AuditModeScope pada model saat akun auditor aktif.
+                Route::get('export-excel-audit', [$controller, 'exportExcel'])->name('exportExcelAudit');
             }
 
             // EXPORT OPERASIONAL (JIKA MENGGUNAKAN METHOD export)

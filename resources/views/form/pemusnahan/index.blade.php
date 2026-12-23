@@ -165,10 +165,12 @@
                                         @endif
                                     </td>
                                     <td class="text-center align-middle">
-                                        <a href="{{ route('pemusnahan.edit', $dep->uuid) }}"
+                                        @if (auth()->check() && in_array((int) auth()->user()->type_user, [0, 2, 8, 4], true))
+<a href="{{ route('pemusnahan.edit', $dep->uuid) }}"
                                             class="btn btn-warning btn-sm me-1">
                                             <i class="bi bi-pencil"></i> Update
                                         </a>
+@endif
                                         @if (in_array($type_user, [0, 2, 8]))
                                             <button type="button" class="btn btn-primary btn-sm fw-bold shadow-sm"
                                                 data-bs-toggle="modal" data-bs-target="#verifyModal{{ $dep->uuid }}">
@@ -295,7 +297,7 @@
                     {{ $data->withQueryString()->links('pagination::bootstrap-5') }}
                 </div>
                 @if (in_array($type_user, [0, 2, 8]))
-                    <form method="GET" action="{{ route('pemusnahan.exportPdf') }}">
+                    <form method="GET" action="{{ session('is_auditor') ? route('pemusnahan.exportPdfAudit') : route('pemusnahan.exportPdf') }}">
 
                         <div class="d-flex align-items-end gap-2">
                             <div class="col-auto">
@@ -363,4 +365,5 @@
             border-color: #6d28d9;
         }
     </style>
+    @include('components.global-index-tools')
 @endsection

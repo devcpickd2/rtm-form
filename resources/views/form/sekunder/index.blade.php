@@ -249,4 +249,5 @@
             padding-right: 2px !important;
         }
     </style>
+    @include('components.global-index-tools')
 @endsection

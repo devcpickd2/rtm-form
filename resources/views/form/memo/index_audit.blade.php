@@ -319,4 +319,6 @@
         min-width: 100px;
     }
 </style>
+    @include('components.global-index-tools')
+
 @endsection

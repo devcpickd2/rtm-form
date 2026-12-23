@@ -56,10 +56,7 @@ class Institusi extends Model
     protected static function booted(): void
     {
         static::addGlobalScope('operasional', function (Builder $builder) {
-            $builder->where(function ($query) {
-                $query->where('is_audit', false)
-                    ->orWhereNull('is_audit');
-            });
+            \App\Models\Scopes\AuditModeScope::apply($builder);
         });
     }
 

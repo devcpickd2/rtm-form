@@ -41,10 +41,7 @@ class Sample_retain extends Model
     protected static function booted(): void
     {
         static::addGlobalScope('operational', function (Builder $query) {
-            $query->where(function ($q) {
-                $q->where('is_audit', false)
-                    ->orWhereNull('is_audit');
-            });
+            \App\Models\Scopes\AuditModeScope::apply($query);
         });
     }
 

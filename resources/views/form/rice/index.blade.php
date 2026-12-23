@@ -301,10 +301,12 @@
                                                     </button>
                                                 </form>
                                             @endif
-                                            <a href="{{ route('rice.edit', $dep->uuid) }}"
+                                            @if (auth()->check() && in_array((int) auth()->user()->type_user, [0, 2, 8, 4], true))
+<a href="{{ route('rice.edit', $dep->uuid) }}"
                                                 class="btn btn-warning btn-sm mr-1">
                                                 <i class="bi bi-pencil"></i> Update
                                             </a>
+@endif
                                             @if (in_array($type_user, [0, 2, 8]))
                                                 @if (in_array((int) $type_user, [0, 2, 8]) &&
                                                         (string) $dep->status_produksi === '1' &&
@@ -326,7 +328,7 @@
                                                         <i class="bi bi-trash"></i> Hapus
                                                     </button>
                                                 </form>
-                                                <form method="GET" action="{{ route('rice.exportPdf') }}"
+                                                <form method="GET" action="{{ session('is_auditor') ? route('rice.exportPdfAudit') : route('rice.exportPdf') }}"
                                                     target="_blank">
                                                     <input type="hidden" name="uuid" value="{{ $dep->uuid }}">
 
@@ -497,4 +499,5 @@
             border-color: #6d28d9;
         }
     </style>
+    @include('components.global-index-tools')
 @endsection

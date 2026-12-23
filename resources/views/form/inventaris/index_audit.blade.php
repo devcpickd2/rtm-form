@@ -349,4 +349,6 @@
             white-space: nowrap;
         }
     </style>
+    @include('components.global-index-tools')
+
 @endsection

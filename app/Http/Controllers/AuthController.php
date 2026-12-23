@@ -78,6 +78,9 @@ class AuthController extends Controller
         // Regenerate session
         $request->session()->regenerate();
 
+        // Login lokal selalu menggunakan mode operasional.
+        $request->session()->put('is_auditor', false);
+
         // Tandai login biasa
         $request->session()->put('login_method', 'normal');
 

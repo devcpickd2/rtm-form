@@ -279,34 +279,34 @@
                                     <td class="text-center align-middle">{{ $dep->username }}</td>
                                     <td class="text-center align-middle">{{ $dep->nama_produksi }}</td>
                                     <!-- <td class="text-center align-middle">
-                                                                                @if ($dep->status_produksi == 0)
+                                                                                        @if ($dep->status_produksi == 0)
     <span class="fw-bold text-secondary">Created</span>
 @elseif ($dep->status_produksi == 1)
     <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#checkedModal{{ $dep->uuid }}"
-                                                                                    class="fw-bold text-success text-decoration-none" style="cursor: pointer; font-weight: bold;">Checked</a>
-                                                                                    <div class="modal fade" id="checkedModal{{ $dep->uuid }}" tabindex="-1" aria-labelledby="checkedModalLabel{{ $dep->uuid }}" aria-hidden="true">
-                                                                                        <div class="modal-dialog modal-dialog-centered">
-                                                                                            <div class="modal-content">
-                                                                                                <div class="modal-header bg-success text-white">
-                                                                                                    <h5 class="modal-title" id="checkedModalLabel{{ $dep->uuid }}">Detail Checked</h5>
-                                                                                                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-                                                                                                </div>
-                                                                                                <div class="modal-body">
-                                                                                                    <ul class="list-unstyled mb-0">
-                                                                                                        <li><strong>Status:</strong> Checked</li>
-                                                                                                        <li><strong>Nama Produksi:</strong> {{ $dep->nama_produksi ?? '-' }}</li>
-                                                                                                    </ul>
-                                                                                                </div>
-                                                                                                <div class="modal-footer">
-                                                                                                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Tutup</button>
+                                                                                            class="fw-bold text-success text-decoration-none" style="cursor: pointer; font-weight: bold;">Checked</a>
+                                                                                            <div class="modal fade" id="checkedModal{{ $dep->uuid }}" tabindex="-1" aria-labelledby="checkedModalLabel{{ $dep->uuid }}" aria-hidden="true">
+                                                                                                <div class="modal-dialog modal-dialog-centered">
+                                                                                                    <div class="modal-content">
+                                                                                                        <div class="modal-header bg-success text-white">
+                                                                                                            <h5 class="modal-title" id="checkedModalLabel{{ $dep->uuid }}">Detail Checked</h5>
+                                                                                                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                                                                        </div>
+                                                                                                        <div class="modal-body">
+                                                                                                            <ul class="list-unstyled mb-0">
+                                                                                                                <li><strong>Status:</strong> Checked</li>
+                                                                                                                <li><strong>Nama Produksi:</strong> {{ $dep->nama_produksi ?? '-' }}</li>
+                                                                                                            </ul>
+                                                                                                        </div>
+                                                                                                        <div class="modal-footer">
+                                                                                                            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Tutup</button>
+                                                                                                        </div>
+                                                                                                    </div>
                                                                                                 </div>
                                                                                             </div>
-                                                                                        </div>
-                                                                                    </div>
 @elseif ($dep->status_produksi == 2)
     <span class="fw-bold text-danger">Recheck</span>
     @endif
-                                                                                </td> -->
+                                                                                        </td> -->
 
                                     <td class="text-center align-middle">
                                         @if ((string) $dep->status_produksi !== '1')
@@ -360,10 +360,12 @@
                                                 </button>
                                             </form>
                                         @endif
-                                        <a href="{{ route('suhu.edit', $dep->uuid) }}"
-                                            class="btn btn-warning btn-sm me-1">
-                                            <i class="bi bi-pencil"></i> Update
-                                        </a>
+                                        @if (auth()->check() && in_array((int) auth()->user()->type_user, [0, 2, 8, 4], true))
+                                            <a href="{{ route('suhu.edit', $dep->uuid) }}"
+                                                class="btn btn-warning btn-sm me-1">
+                                                <i class="bi bi-pencil"></i> Update
+                                            </a>
+                                        @endif
                                         @if (in_array($type_user, [0, 2, 8]))
                                             @if (in_array((int) $type_user, [0, 2, 8]) &&
                                                     (string) $dep->status_produksi === '1' &&
@@ -493,7 +495,8 @@
                             </button>
                         </div>
                         <div class="col-auto">
-                            <button type="submit" formaction="{{ route('suhu.exportPdf') }}"
+                            <button type="submit"
+                                formaction="{{ session('is_auditor') ? route('suhu.exportPdfAudit') : route('suhu.exportPdf') }}"
                                 class="btn btn-danger btn-sm">
                                 <i class="bi bi-file-earmark-pdf"></i> Export PDF
                             </button>
@@ -777,4 +780,5 @@
             padding: 0 14px;
         }
     </style>
+    @include('components.global-index-tools')
 @endsection

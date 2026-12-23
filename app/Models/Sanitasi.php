@@ -55,10 +55,7 @@ class Sanitasi extends Model
     {
         // Data operasional tidak boleh bercampur dengan data Audit.
         static::addGlobalScope('operasional', function (Builder $query) {
-            $query->where(function ($q) {
-                $q->where('is_audit', false)
-                    ->orWhereNull('is_audit');
-            });
+            \App\Models\Scopes\AuditModeScope::apply($query);
         });
     }
 

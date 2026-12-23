@@ -571,4 +571,6 @@
             padding: 0 14px;
         }
     </style>
+    @include('components.global-index-tools')
+
 @endsection

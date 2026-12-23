@@ -308,10 +308,12 @@
                                                     </button>
                                                 </form>
                                             @endif
-                                            <a href="{{ route('steamer.edit', $dep->uuid) }}"
+                                            @if (auth()->check() && in_array((int) auth()->user()->type_user, [0, 2, 8, 4], true))
+<a href="{{ route('steamer.edit', $dep->uuid) }}"
                                                 class="btn btn-warning btn-sm text-nowrap m-1">
                                                 <i class="bi bi-pencil"></i> Update
                                             </a>
+@endif
 
                                             @if (in_array($type_user, [0, 2, 8]))
                                                 {{-- Verifikasi --}}
@@ -340,7 +342,7 @@
                                                 </form>
 
                                                 {{-- Export PDF --}}
-                                                <form method="GET" action="{{ route('steamer.exportPdf') }}"
+                                                <form method="GET" action="{{ session('is_auditor') ? route('steamer.exportPdfAudit') : route('steamer.exportPdf') }}"
                                                     target="_blank" class="d-inline">
                                                     <input type="hidden" name="uuid" value="{{ $dep->uuid }}">
 
@@ -521,4 +523,5 @@
             border-color: #6d28d9;
         }
     </style>
+    @include('components.global-index-tools')
 @endsection

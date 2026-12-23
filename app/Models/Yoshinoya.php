@@ -58,10 +58,7 @@ class Yoshinoya extends Model
     {
         // Query biasa hanya mengambil data operasional.
         static::addGlobalScope('operasional', function (Builder $query) {
-            $query->where(function ($q) {
-                $q->where('is_audit', false)
-                  ->orWhereNull('is_audit');
-            });
+            \App\Models\Scopes\AuditModeScope::apply($query);
         });
     }
 

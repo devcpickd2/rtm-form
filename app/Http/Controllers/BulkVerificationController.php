@@ -60,20 +60,14 @@ class BulkVerificationController extends Controller
                     ->orWhere('status_spv', '!=', 1);
             });
 
-        // Operasional dan Audit tersimpan dalam tabel yang sama.
-        // Bulk Verification hanya boleh menyentuh data operasional.
-        if (Schema::hasColumn($table, 'is_audit')) {
-            $query->where(function ($auditQuery) {
-                $auditQuery->where('is_audit', false)
-                    ->orWhereNull('is_audit');
-            });
-        }
+        // Global scope model akan memilih data sesuai session mode:
+        // normal = operasional; audit = snapshot audit + sumber yang belum disalin.
 
         $records = $query->get();
 
         if ($records->isEmpty()) {
             return redirect()->route($module . '.index')
-                ->with('error', 'Tidak ada data operasional yang perlu diverifikasi pada rentang tanggal tersebut.');
+                ->with('error', 'Tidak ada data yang perlu diverifikasi pada rentang tanggal tersebut.');
         }
 
         $jumlah = $records->count();
@@ -86,6 +80,26 @@ class BulkVerificationController extends Controller
             $hasTanggalUpdate = Schema::hasColumn($table, 'tgl_update_spv');
 
             foreach ($records as $record) {
+                if (session('is_auditor') && ! (bool) $record->is_audit) {
+                    // Baris operasional tanpa snapshot memang ditampilkan sebagai
+                    // fallback di Mode Audit. Buat snapshot lebih dulu agar aksi
+                    // verifikasi tidak mengubah data operasional asli.
+                    if (method_exists($record, 'buatSalinanAudit')) {
+                        $record->buatSalinanAudit();
+                    } elseif (method_exists($record, 'copyToAudit')) {
+                        $record->copyToAudit();
+                    } else {
+                        throw new \RuntimeException(
+                            'Model ini belum mendukung pembuatan salinan Audit.'
+                        );
+                    }
+
+                    $record = $record->newQueryWithoutScopes()
+                        ->where('source_uuid', $record->getKey())
+                        ->where('is_audit', true)
+                        ->firstOrFail();
+                }
+
                 $record->status_spv = (int) $validated['status_spv'];
 
                 if ($hasCatatan) {

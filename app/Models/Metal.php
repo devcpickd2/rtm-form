@@ -54,10 +54,7 @@ class Metal extends Model
     {
         // Data operasional tidak menampilkan snapshot Audit.
         static::addGlobalScope('metal_operasional', function (Builder $query) {
-            $query->where(function ($q) {
-                $q->where('is_audit', false)
-                    ->orWhereNull('is_audit');
-            });
+            \App\Models\Scopes\AuditModeScope::apply($query);
         });
     }
 

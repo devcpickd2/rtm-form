@@ -21,9 +21,7 @@ class ThawingController extends Controller
     }
     public function index(Request $request)
     {
-        if ((int) Auth::user()->type_user === 5) {
-            return redirect()->route('thawing.audit');
-        }
+
 
         $search = $request->input('search');
         $date = $request->input('date');

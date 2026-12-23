@@ -20,9 +20,7 @@ class InventarisController extends Controller
 
     public function index(Request $request)
     {
-        if ((int) Auth::user()->type_user === 5) {
-            return redirect()->route('inventaris.audit');
-        }
+
 
         $search = trim($request->input('search'));
         $date = $request->input('date');

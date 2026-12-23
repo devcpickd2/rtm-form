@@ -57,10 +57,7 @@ class Retain extends Model
     {
         // Data operasional tidak boleh bercampur dengan snapshot Audit.
         static::addGlobalScope('operational', function (Builder $query) {
-            $query->where(function ($q) {
-                $q->where('is_audit', false)
-                  ->orWhereNull('is_audit');
-            });
+            \App\Models\Scopes\AuditModeScope::apply($query);
         });
     }
 

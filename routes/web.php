@@ -72,6 +72,11 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 Route::get('/sso/login', [SsoLoginController::class, 'login'])->name('sso.login');
 
 Route::middleware('auth')->group(function () {
+    Route::get('/pengaturan-kolom', [\App\Http\Controllers\GlobalColumnSettingController::class, 'index'])->name('global-columns.index');
+    Route::get('/pengaturan-kolom/data', [\App\Http\Controllers\GlobalColumnSettingController::class, 'get'])->name('global-columns.get');
+    Route::post('/pengaturan-kolom/simpan', [\App\Http\Controllers\GlobalColumnSettingController::class, 'save'])->name('global-columns.save');
+    Route::get('/pengaturan-kolom/publik', [\App\Http\Controllers\GlobalColumnSettingController::class, 'publicSettings'])->name('global-columns.public');
+    Route::post('/pengaturan-kolom/daftar-kolom', [\App\Http\Controllers\GlobalColumnSettingController::class, 'register'])->name('global-columns.register');
     Route::resource('user', UserController::class);
 
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');

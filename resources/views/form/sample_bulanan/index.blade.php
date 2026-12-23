@@ -283,10 +283,12 @@
 
 
                                     <td class="text-center">
-                                        <a href="{{ route('sample_bulanan.edit', $dep->uuid) }}"
+                                        @if (auth()->check() && in_array((int) auth()->user()->type_user, [0, 2, 8, 4], true))
+<a href="{{ route('sample_bulanan.edit', $dep->uuid) }}"
                                             class="btn btn-warning btn-sm me-1">
                                             <i class="bi bi-pencil"></i> Update
                                         </a>
+@endif
                                         @if (in_array($type_user, [0, 2, 8]))
                                             <button type="button" class="btn btn-primary btn-sm fw-bold shadow-sm"
                                                 data-bs-toggle="modal" data-bs-target="#verifyModal{{ $dep->uuid }}">
@@ -463,4 +465,5 @@
             border-color: #6d28d9;
         }
     </style>
+    @include('components.global-index-tools')
 @endsection

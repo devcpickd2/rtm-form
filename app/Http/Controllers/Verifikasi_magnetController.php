@@ -24,9 +24,7 @@ class Verifikasi_magnetController extends Controller
 
     public function index(Request $request)
     {
-        if ((int) (Auth::user()->type_user ?? -1) === 5) {
-            return redirect()->route('verifikasi_magnet.audit');
-        }
+
 
         $search = $request->input('search');
         $date = $request->input('date');

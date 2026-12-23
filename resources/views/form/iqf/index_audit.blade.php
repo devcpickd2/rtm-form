@@ -517,4 +517,6 @@
         font-weight: bold;
     }
 </style>
+    @include('components.global-index-tools')
+
 @endsection

@@ -27,9 +27,7 @@ class KontaminasiController extends Controller
     public function index(Request $request)
     {
 
-        if ((int) (Auth::user()->type_user ?? -1) === 5) {
-            return redirect()->route('kontaminasi.audit');
-        }
+
 
         $search = $request->input('search');
         $date   = $request->input('date');
@@ -300,9 +298,7 @@ class KontaminasiController extends Controller
     public function recyclebin()
     {
 
-        if ((int) (Auth::user()->type_user ?? -1) === 5) {
-            return redirect()->route('kontaminasi.audit');
-        }
+
 
         $kontaminasi = Kontaminasi::onlyTrashed()
             ->orderBy('deleted_at', 'desc')

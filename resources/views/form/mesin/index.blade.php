@@ -274,10 +274,12 @@
                                                 </button>
                                             </form>
                                         @endif
-                                        <a href="{{ route('mesin.edit', $dep->uuid) }}"
+                                        @if (auth()->check() && in_array((int) auth()->user()->type_user, [0, 2, 8, 4], true))
+<a href="{{ route('mesin.edit', $dep->uuid) }}"
                                             class="btn btn-warning btn-sm me-1">
                                             <i class="bi bi-pencil"></i> update
                                         </a>
+@endif
                                         @if (in_array($type_user, [0, 2, 8]))
                                             @if (in_array((int) $type_user, [0, 2, 8]) &&
                                                     (string) $dep->status_produksi === '1' &&
@@ -410,7 +412,7 @@
                 </div>
 
                 @if (in_array($type_user, [0, 2, 8]))
-                    <form method="GET" action="{{ route('mesin.exportPdf') }}">
+                    <form method="GET" action="{{ session('is_auditor') ? route('mesin.exportPdfAudit') : route('mesin.exportPdf') }}">
 
                         <div class="d-flex align-items-end gap-2 flex-wrap">
 
@@ -499,4 +501,5 @@
             border-color: #6d28d9;
         }
     </style>
+    @include('components.global-index-tools')
 @endsection

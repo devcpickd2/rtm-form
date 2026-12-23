@@ -81,6 +81,7 @@
                         href="{{ route('pendukung.index') }}">Karyawan Pendukung</a>
                     <a class="collapse-item {{ request()->routeIs('audit-standards.*') ? 'active' : '' }}"
                         href="{{ route('audit-standards.index') }}">Master Audit</a>
+                    <a class="collapse-item {{ request()->routeIs('global-columns.*') ? 'active' : '' }}" href="{{ route('global-columns.index') }}">Pengaturan Kolom Index</a>
                 </div>
             </div>
         </li>
@@ -98,7 +99,7 @@
     @endif
 
     <!-- Form QC -->
-    @if (in_array($type_user, [0, 2, 3, 4, 8]))
+    @if (in_array($type_user, [0, 2, 3, 4, 5, 8]))
         <div class="sidebar-heading">Form QC</div>
         @php
             $formSuhuActive =

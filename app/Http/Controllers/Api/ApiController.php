@@ -23,11 +23,12 @@ class ApiController extends Controller
             'Produksi' => 3,
             'Forelady' => 8,
             'QC Inspector' => 4,
+            'Auditor' => 5,
         ];
 
         return $mapping[$roleName] ?? null;
     }
-    
+
     public function syncUser(Request $request)
     {
         $data = $request->json()->all();

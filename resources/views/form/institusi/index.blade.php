@@ -270,10 +270,12 @@
                                     <td class="text-center align-middle">
 
                                         {{-- Update --}}
-                                        <a href="{{ route('institusi.edit', $dep->uuid) }}"
+                                        @if (auth()->check() && in_array((int) auth()->user()->type_user, [0, 2, 8, 4], true))
+<a href="{{ route('institusi.edit', $dep->uuid) }}"
                                             class="btn btn-warning btn-sm me-1">
                                             <i class="bi bi-pencil"></i> Update
                                         </a>
+@endif
 
                                         {{-- Tombol Setujui Produksi --}}
                                         @if (in_array($type_user, [0, 3]) && !$sudahDisetujuiProduksi && !$isAudit)
@@ -446,7 +448,7 @@
 
                 {{-- Export PDF --}}
                 @if (in_array($type_user, [0, 2, 8]))
-                    <form method="GET" action="{{ route('institusi.exportPdf') }}">
+                    <form method="GET" action="{{ session('is_auditor') ? route('institusi.exportPdfAudit') : route('institusi.exportPdf') }}">
                         <div class="d-flex align-items-end gap-2">
 
                             <div class="col-auto">
@@ -520,4 +522,5 @@
             border-color: #6d28d9;
         }
     </style>
+    @include('components.global-index-tools')
 @endsection

@@ -69,6 +69,13 @@ class SsoLoginController extends Controller
         // Regenerate session untuk keamanan
         $request->session()->regenerate();
 
+        // Mode Audit berasal dari tiket SSO, bukan parameter URL.
+        // Selalu set eksplisit agar status true lama tidak terbawa.
+        $request->session()->put(
+            'is_auditor',
+            (bool) $response->json('audit_mode', false)
+        );
+
         // Tandai metode login sebagai SSO
         $request->session()->put('login_method', 'sso');
 

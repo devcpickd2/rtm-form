@@ -22,9 +22,7 @@ class Cold_storageController extends Controller
     }
     public function index(Request $request)
     {
-        if ((int) (Auth::user()->type_user ?? -1) === 5) {
-            return redirect()->route('cold_storage.audit');
-        }
+
         $search     = $request->input('search');
         $date = $request->input('date');
 
@@ -215,9 +213,7 @@ class Cold_storageController extends Controller
 
     public function recyclebin()
     {
-        if ((int) (Auth::user()->type_user ?? -1) === 5) {
-            return redirect()->route('cold_storage.audit');
-        }
+
 
         $cold_storage = Cold_storage::onlyTrashed()
             ->orderBy('deleted_at', 'desc')

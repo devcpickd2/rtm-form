@@ -656,4 +656,6 @@
         font-size: .8rem;
     }
 </style>
+    @include('components.global-index-tools')
+
 @endsection

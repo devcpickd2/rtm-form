@@ -233,10 +233,12 @@
                                                 </button>
                                             </form>
                                         @endif
-                                        <a href="{{ route('thawing.edit', $dep->uuid) }}"
+                                        @if (auth()->check() && in_array((int) auth()->user()->type_user, [0, 2, 8, 4], true))
+<a href="{{ route('thawing.edit', $dep->uuid) }}"
                                             class="btn btn-warning btn-sm me-1">
                                             <i class="bi bi-pencil"></i> Update
                                         </a>
+@endif
                                         @if (in_array($type_user, [0, 2, 8]))
                                             @if (in_array((int) $type_user, [0, 2, 8]) &&
                                                     (string) $dep->status_produksi === '1' &&
@@ -372,7 +374,7 @@
             </div>
 
             @if (in_array($type_user, [0, 2, 8]))
-                <form method="GET" action="{{ route('thawing.exportPdf') }}">
+                <form method="GET" action="{{ session('is_auditor') ? route('thawing.exportPdfAudit') : route('thawing.exportPdf') }}">
 
                     <div class="d-flex align-items-end gap-2">
                         <div class="col-auto">
@@ -440,4 +442,5 @@
             border-color: #6d28d9;
         }
     </style>
+    @include('components.global-index-tools')
 @endsection

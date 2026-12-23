@@ -14,9 +14,7 @@ class ReturController extends Controller
 
     public function index(Request $request)
     {
-        if ((int) Auth::user()->type_user === 5) {
-            return redirect()->route('retur.audit');
-        }
+
 
         $search = $request->input('search');
         $date = $request->input('date');

@@ -40,9 +40,9 @@
                     <h3><i class="bi bi-list-check"></i> Data Pemantauan Suhu Produk di Cold Storage</h3>
                     <div class="d-flex align-items-center gap-2">
                         @if (in_array($type_user, [0, 2, 4, 8]))
-                        <a href="{{ route('cold_storage.create') }}" class="btn btn-success mr-1">
-                            <i class="bi bi-plus-circle"></i> Tambah
-                        </a>
+                            <a href="{{ route('cold_storage.create') }}" class="btn btn-success mr-1">
+                                <i class="bi bi-plus-circle"></i> Tambah
+                            </a>
                         @endif
                         @if (in_array($type_user, [0, 2, 8]))
                             <a href="{{ route('cold_storage.audit') }}" class="btn btn-audit m-1">
@@ -215,34 +215,34 @@
                                     <td class="text-center align-middle">{{ $dep->username }}</td>
                                     <td class="text-center align-middle">{{ $dep->nama_warehouse }}</td>
                                     <!-- <td class="text-center align-middle">
-                                                @if ($dep->status_warehouse == 0)
+                                                        @if ($dep->status_warehouse == 0)
     <span class="fw-bold text-secondary">Created</span>
 @elseif ($dep->status_warehouse == 1)
     <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#checkedModal{{ $dep->uuid }}"
-                                                    class="fw-bold text-success text-decoration-none" style="cursor: pointer; font-weight: bold;">Checked</a>
-                                                    <div class="modal fade" id="checkedModal{{ $dep->uuid }}" tabindex="-1" aria-labelledby="checkedModalLabel{{ $dep->uuid }}" aria-hidden="true">
-                                                        <div class="modal-dialog modal-dialog-centered">
-                                                            <div class="modal-content">
-                                                                <div class="modal-header bg-success text-white">
-                                                                    <h5 class="modal-title" id="checkedModalLabel{{ $dep->uuid }}">Detail Checked</h5>
-                                                                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-                                                                </div>
-                                                                <div class="modal-body">
-                                                                    <ul class="list-unstyled mb-0">
-                                                                        <li><strong>Status:</strong> Checked</li>
-                                                                        <li><strong>Nama Warehouse:</strong> {{ $dep->nama_warehouse ?? '-' }}</li>
-                                                                    </ul>
-                                                                </div>
-                                                                <div class="modal-footer">
-                                                                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Tutup</button>
+                                                            class="fw-bold text-success text-decoration-none" style="cursor: pointer; font-weight: bold;">Checked</a>
+                                                            <div class="modal fade" id="checkedModal{{ $dep->uuid }}" tabindex="-1" aria-labelledby="checkedModalLabel{{ $dep->uuid }}" aria-hidden="true">
+                                                                <div class="modal-dialog modal-dialog-centered">
+                                                                    <div class="modal-content">
+                                                                        <div class="modal-header bg-success text-white">
+                                                                            <h5 class="modal-title" id="checkedModalLabel{{ $dep->uuid }}">Detail Checked</h5>
+                                                                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                                        </div>
+                                                                        <div class="modal-body">
+                                                                            <ul class="list-unstyled mb-0">
+                                                                                <li><strong>Status:</strong> Checked</li>
+                                                                                <li><strong>Nama Warehouse:</strong> {{ $dep->nama_warehouse ?? '-' }}</li>
+                                                                            </ul>
+                                                                        </div>
+                                                                        <div class="modal-footer">
+                                                                            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Tutup</button>
+                                                                        </div>
+                                                                    </div>
                                                                 </div>
                                                             </div>
-                                                        </div>
-                                                    </div>
 @elseif ($dep->status_warehouse == 2)
     <span class="fw-bold text-danger">Recheck</span>
     @endif
-                                                </td> -->
+                                                        </td> -->
 
                                     <td class="text-center align-middle">
                                         @if ($dep->status_spv == 0)
@@ -286,10 +286,12 @@
                                         @endif
                                     </td>
                                     <td class="text-center align-middle">
-                                        <a href="{{ route('cold_storage.edit', $dep->uuid) }}"
-                                            class="btn btn-warning btn-sm me-1">
-                                            <i class="bi bi-pencil"></i> Update
-                                        </a>
+                                        @if (auth()->check() && in_array((int) auth()->user()->type_user, [0, 2, 8, 4], true))
+                                            <a href="{{ route('cold_storage.edit', $dep->uuid) }}"
+                                                class="btn btn-warning btn-sm me-1">
+                                                <i class="bi bi-pencil"></i> Update
+                                            </a>
+                                        @endif
                                         @if (in_array($type_user, [0, 2, 8]))
                                             <button type="button" class="btn btn-primary btn-sm fw-bold shadow-sm"
                                                 data-bs-toggle="modal" data-bs-target="#verifyModal{{ $dep->uuid }}">
@@ -416,7 +418,8 @@
                 {{ $data->withQueryString()->links('pagination::bootstrap-5') }}
             </div>
             @if (in_array($type_user, [0, 2, 8]))
-                <form method="GET" action="{{ route('cold_storage.exportPdf') }}">
+                <form method="GET"
+                    action="{{ session('is_auditor') ? route('cold_storage.exportPdfAudit') : route('cold_storage.exportPdf') }}">
 
                     <div class="d-flex align-items-end gap-2">
                         <div class="col-auto">
@@ -484,4 +487,5 @@
             border-color: #6d28d9;
         }
     </style>
+    @include('components.global-index-tools')
 @endsection

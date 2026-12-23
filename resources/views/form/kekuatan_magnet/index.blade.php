@@ -144,10 +144,12 @@
                                                 </button>
                                             </form>
                                         @endif
-                                        <a href="{{ route('kekuatan_magnet.edit', $dep->uuid) }}"
+                                        @if (auth()->check() && in_array((int) auth()->user()->type_user, [0, 2, 8, 4], true))
+<a href="{{ route('kekuatan_magnet.edit', $dep->uuid) }}"
                                             class="btn btn-warning btn-sm me-1">
                                             <i class="bi bi-pencil"></i> Update
                                         </a>
+@endif
                                         @if (in_array($type_user, [0, 2, 8]))
                                             <div class="d-inline-flex gap-1">
                                                 @if (in_array((int) $type_user, [0, 2, 8]) &&
@@ -190,7 +192,7 @@
                     {{ $data->withQueryString()->links('pagination::bootstrap-5') }}
                 </div>
                 @if (in_array($type_user, [0, 2, 8]))
-                    <form method="GET" action="{{ route('kekuatan_magnet.exportPdf') }}">
+                    <form method="GET" action="{{ session('is_auditor') ? route('kekuatan_magnet.exportPdfAudit') : route('kekuatan_magnet.exportPdf') }}">
 
                         <div class="d-flex align-items-center flex-wrap">
 
@@ -512,4 +514,5 @@
             border-color: #6d28d9;
         }
     </style>
+    @include('components.global-index-tools')
 @endsection

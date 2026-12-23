@@ -186,10 +186,12 @@
                                                 </button>
                                             </form>
                                         @endif
-                                        <a href="{{ route('verifikasi_magnet.edit', $dep->uuid) }}"
+                                        @if (auth()->check() && in_array((int) auth()->user()->type_user, [0, 2, 8, 4], true))
+<a href="{{ route('verifikasi_magnet.edit', $dep->uuid) }}"
                                             class="btn btn-warning btn-sm me-1">
                                             <i class="bi bi-pencil"></i> Update
                                         </a>
+@endif
                                         @if (in_array($type_user, [0, 2, 8]))
                                             <div class="d-inline-flex gap-1">
                                                 @if (in_array((int) $type_user, [0, 2, 8]) &&
@@ -248,7 +250,7 @@
                 </div>
 
                 @if (in_array($type_user, [0, 2, 8]))
-                    <form method="GET" action="{{ route('verifikasi_magnet.exportPdf') }}">
+                    <form method="GET" action="{{ session('is_auditor') ? route('verifikasi_magnet.exportPdfAudit') : route('verifikasi_magnet.exportPdf') }}">
 
                         <div class="d-flex align-items-end gap-2">
 
@@ -650,4 +652,5 @@
             }
         </style>
     @endpush
+    @include('components.global-index-tools')
 @endsection

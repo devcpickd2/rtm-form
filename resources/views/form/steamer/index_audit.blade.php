@@ -377,4 +377,6 @@
             vertical-align: middle;
         }
     </style>
+    @include('components.global-index-tools')
+
 @endsection

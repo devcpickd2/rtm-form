@@ -54,10 +54,7 @@ class Xray extends Model
     {
         // Data operasional tidak boleh menampilkan snapshot Audit.
         static::addGlobalScope('xray_operasional', function (Builder $query) {
-            $query->where(function ($q) {
-                $q->where('is_audit', false)
-                    ->orWhereNull('is_audit');
-            });
+            \App\Models\Scopes\AuditModeScope::apply($query);
         });
     }
 

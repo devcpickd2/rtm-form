@@ -23,7 +23,8 @@ trait HasAudit
             static::class,
             'source_uuid',
             $this->getKeyName()
-        )->where('is_audit', true);
+        )->withoutGlobalScope('operasional')
+            ->where('is_audit', true);
     }
 
     /**
@@ -35,10 +36,11 @@ trait HasAudit
             static::class,
             'source_uuid',
             $this->getKeyName()
-        )->where(function ($query) {
-            $query->where('is_audit', false)
-                  ->orWhereNull('is_audit');
-        });
+        )->withoutGlobalScope('operasional')
+            ->where(function ($query) {
+                $query->where('is_audit', false)
+                    ->orWhereNull('is_audit');
+            });
     }
 
     /**
@@ -46,10 +48,9 @@ trait HasAudit
      */
     public function scopeOperasional(Builder $query): Builder
     {
-        return $query->where(function ($q) {
-            $q->where('is_audit', false)
-              ->orWhereNull('is_audit');
-        });
+        \App\Models\Scopes\AuditModeScope::apply($query);
+
+        return $query;
     }
 
     /**
@@ -57,7 +58,8 @@ trait HasAudit
      */
     public function scopeAudit(Builder $query): Builder
     {
-        return $query->where('is_audit', true);
+        return $query->withoutGlobalScope('operasional')
+            ->where('is_audit', true);
     }
 
     /**

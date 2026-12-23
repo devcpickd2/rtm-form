@@ -164,4 +164,5 @@
             border-color: #a52834;
         }
     </style>
+    @include('components.global-index-tools')
 @endsection

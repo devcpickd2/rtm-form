@@ -56,10 +56,7 @@ class Thawing extends Model
     {
         // Query operasional tidak menampilkan snapshot Audit.
         static::addGlobalScope('operasional', function (Builder $query) {
-            $query->where(function ($q) {
-                $q->where('is_audit', false)
-                    ->orWhereNull('is_audit');
-            });
+            \App\Models\Scopes\AuditModeScope::apply($query);
         });
     }
 
