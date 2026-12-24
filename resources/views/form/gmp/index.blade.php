@@ -206,34 +206,34 @@
                                     <td class="text-center align-middle">{{ $dep->username }}</td>
                                     <td class="text-center align-middle">{{ $dep->nama_produksi }}</td>
                                     <!--   <td class="text-center align-middle">
-                                                                                @if ($dep->status_produksi == 0)
+                                                                                    @if ($dep->status_produksi == 0)
     <span class="fw-bold text-secondary">Created</span>
 @elseif ($dep->status_produksi == 1)
     <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#checkedModal{{ $dep->uuid }}"
-                                                                                    class="fw-bold text-success text-decoration-none" style="cursor: pointer; font-weight: bold;">Checked</a>
-                                                                                    <div class="modal fade" id="checkedModal{{ $dep->uuid }}" tabindex="-1" aria-labelledby="checkedModalLabel{{ $dep->uuid }}" aria-hidden="true">
-                                                                                        <div class="modal-dialog modal-dialog-centered">
-                                                                                            <div class="modal-content">
-                                                                                                <div class="modal-header bg-success text-white">
-                                                                                                    <h5 class="modal-title" id="checkedModalLabel{{ $dep->uuid }}">Detail Checked</h5>
-                                                                                                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-                                                                                                </div>
-                                                                                                <div class="modal-body">
-                                                                                                    <ul class="list-unstyled mb-0">
-                                                                                                        <li><strong>Status:</strong> Checked</li>
-                                                                                                        <li><strong>Nama Produksi:</strong> {{ $dep->nama_produksi ?? '-' }}</li>
-                                                                                                    </ul>
-                                                                                                </div>
-                                                                                                <div class="modal-footer">
-                                                                                                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Tutup</button>
+                                                                                        class="fw-bold text-success text-decoration-none" style="cursor: pointer; font-weight: bold;">Checked</a>
+                                                                                        <div class="modal fade" id="checkedModal{{ $dep->uuid }}" tabindex="-1" aria-labelledby="checkedModalLabel{{ $dep->uuid }}" aria-hidden="true">
+                                                                                            <div class="modal-dialog modal-dialog-centered">
+                                                                                                <div class="modal-content">
+                                                                                                    <div class="modal-header bg-success text-white">
+                                                                                                        <h5 class="modal-title" id="checkedModalLabel{{ $dep->uuid }}">Detail Checked</h5>
+                                                                                                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                                                                    </div>
+                                                                                                    <div class="modal-body">
+                                                                                                        <ul class="list-unstyled mb-0">
+                                                                                                            <li><strong>Status:</strong> Checked</li>
+                                                                                                            <li><strong>Nama Produksi:</strong> {{ $dep->nama_produksi ?? '-' }}</li>
+                                                                                                        </ul>
+                                                                                                    </div>
+                                                                                                    <div class="modal-footer">
+                                                                                                        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Tutup</button>
+                                                                                                    </div>
                                                                                                 </div>
                                                                                             </div>
                                                                                         </div>
-                                                                                    </div>
 @elseif ($dep->status_produksi == 2)
     <span class="fw-bold text-danger">Recheck</span>
     @endif
-                                                                                </td> -->
+                                                                                    </td> -->
 
                                     <td class="text-center align-middle">
                                         @if ((string) $dep->status_produksi !== '1')
@@ -287,11 +287,11 @@
                                             </form>
                                         @endif
                                         @if (auth()->check() && in_array((int) auth()->user()->type_user, [0, 2, 8, 4], true))
-<a href="{{ route('gmp.edit', $dep->uuid) }}"
-                                            class="btn btn-warning btn-sm me-1">
-                                            <i class="bi bi-pencil"></i> Update
-                                        </a>
-@endif
+                                            <a href="{{ route('gmp.edit', $dep->uuid) }}"
+                                                class="btn btn-warning btn-sm me-1">
+                                                <i class="bi bi-pencil"></i> Update
+                                            </a>
+                                        @endif
                                         @if (in_array($type_user, [0, 2, 8]))
                                             @if (in_array((int) $type_user, [0, 2, 8]) &&
                                                     (string) $dep->status_produksi === '1' &&
@@ -425,36 +425,35 @@
                 </div>
 
                 @if (in_array($type_user, [0, 2, 8]))
-                    <form action="{{ session('is_auditor') ? route('gmp.exportExcelAudit') : route('gmp.export') }}" method="GET" class="row g-2 align-items-center">
+                    <form action="{{ session('is_auditor') ? route('gmp.exportExcelAudit') : route('gmp.export') }}"
+                        method="GET" class="row g-2 align-items-center">
 
-                        {{-- Pilih Bulan --}}
                         <div class="col-auto">
-                            <label for="date" class="col-form-label fw-semibold">Pilih Bulan</label>
-                        </div>
-                        <div class="col-auto">
-                            <input type="month" id="date" name="date" class="form-control form-control-sm"
-                                value="{{ request('date') }}" required>
+                            <label for="export_bulan" class="col-form-label fw-semibold">
+                                Pilih Bulan
+                            </label>
                         </div>
 
-                        {{-- Pilih Atribut --}}
                         <div class="col-auto">
-                            <label for="atribut" class="col-form-label fw-semibold">Area</label>
+                            <input type="month" id="export_bulan" name="bulan" class="form-control form-control-sm"
+                                required>
                         </div>
+
+                        <div class="col-auto">
+                            <label for="atribut" class="col-form-label fw-semibold">
+                                Area
+                            </label>
+                        </div>
+
                         <div class="col-auto">
                             <select id="atribut" name="atribut" class="form-control form-control-sm" required>
                                 <option value="">-- Pilih Area --</option>
-                                <option value="noodle_rice" {{ request('atribut') == 'noodle_rice' ? 'selected' : '' }}>
-                                    Noodle Rice</option>
-                                <option value="cooking" {{ request('atribut') == 'cooking' ? 'selected' : '' }}>
-                                    Cooking
-                                </option>
-                                <option value="packing" {{ request('atribut') == 'packing' ? 'selected' : '' }}>
-                                    Packing
-                                </option>
+                                <option value="noodle_rice">Noodle Rice</option>
+                                <option value="cooking">Cooking</option>
+                                <option value="packing">Packing</option>
                             </select>
                         </div>
 
-                        {{-- Button --}}
                         <div class="col-auto">
                             <button type="submit" class="btn btn-success btn-sm">
                                 <i class="bi bi-file-earmark-excel"></i> Export Excel

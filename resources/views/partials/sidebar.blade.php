@@ -47,6 +47,7 @@
                 request()->routeIs('daging.*') ||
                 request()->routeIs('estafet.*') ||
                 request()->routeIs('pendukung.*') ||
+                request()->routeIs('global-columns.*') ||
                 request()->routeIs('audit-standards.*');
         @endphp
         <li class="nav-item">

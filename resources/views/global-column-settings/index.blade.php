@@ -27,8 +27,8 @@
                 <div class="d-flex justify-content-end mt-3">
                     <button type="button" id="showAllColumns" class="btn btn-outline-secondary mr-2" disabled>Tampilkan
                         Semua</button>
-                    <button type="button" id="saveGlobalColumns" class="btn btn-primary" disabled><i
-                            class="fas fa-save mr-1"></i>Simpan Pengaturan</button>
+                    <button type="button" id="saveGlobalColumns" class="btn btn-success" disabled><i
+                            class="fas fa-save mr-1"></i>Simpan</button>
                 </div>
                 <div id="columnSaveMessage" class="mt-3"></div>
             </div>

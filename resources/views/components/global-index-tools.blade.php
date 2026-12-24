@@ -1,9 +1,7 @@
 @php
     $globalModule = request()->segment(1);
 
-    $isAuditViewer = (bool) session('is_auditor', false)
-        && session('login_method') === 'sso'
-        && auth()->check()
+    $isAuditViewer = auth()->check()
         && (int) auth()->user()->type_user === 5;
 
     $auditPdfRoute = $globalModule . '.exportPdfAudit';
@@ -81,8 +79,7 @@
             if (!cfg) return;
 
             const module = cfg.dataset.module;
-            const key = (label, index) =>
-                `${index}:${String(label || '').replace(/\s+/g, ' ').trim().toLowerCase()}`;
+            const key = (label, index) => `col_${index}`;
 
             // Pindahkan Export Audit ke dalam card tabel.
             const exportTemplate = document.getElementById('globalAuditExportTemplate');

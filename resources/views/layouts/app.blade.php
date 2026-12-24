@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 
@@ -72,7 +71,7 @@
                     '>': '&gt;',
                     '"': '&quot;',
                     "'": '&#039;'
-                }[char]));
+                } [char]));
 
             // Pemetaan header memperhitungkan rowspan/colspan.
             function getHeaderMap(table) {
@@ -101,7 +100,9 @@
 
                 const width = Math.max(0, ...grid.map(row => row.length));
 
-                return Array.from({ length: width }, (_, col) => {
+                return Array.from({
+                    length: width
+                }, (_, col) => {
                     let cell = null;
 
                     for (let row = grid.length - 1; row >= 0; row--) {
@@ -156,7 +157,9 @@
                                             <i class="bi bi-card-list mr-2"></i>Detail Data
                                         </h5>
                                     </div>
-                                    <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                                    <button type="button" class="close text-white"
+                                        aria-label="Close"
+                                        onclick="$('#rtmRowDetailModal').modal('hide')">
                                         <span aria-hidden="true">&times;</span>
                                     </button>
                                 </div>
@@ -170,7 +173,8 @@
                                 </div>
 
                                 <div class="modal-footer bg-light border-0">
-                                    <button type="button" class="btn btn-secondary" data-dismiss="modal">
+                                    <button type="button" class="btn btn-secondary"
+                                        onclick="$('#rtmRowDetailModal').modal('hide')">
                                         <i class="bi bi-x-lg mr-1"></i>Tutup
                                     </button>
                                 </div>
@@ -179,6 +183,24 @@
                     </div>`;
 
                 document.body.appendChild(wrapper.firstElementChild);
+            }
+
+            function initModalClose() {
+                const modal = document.getElementById('rtmRowDetailModal');
+
+                if (!modal) return;
+
+                modal.querySelectorAll('[aria-label="Close"], .modal-footer .btn-secondary')
+                    .forEach(button => {
+                        button.addEventListener('click', function(e) {
+                            e.preventDefault();
+                            e.stopPropagation();
+
+                            if (window.jQuery) {
+                                window.jQuery(modal).modal('hide');
+                            }
+                        });
+                    });
             }
 
             function showDetail(row, headers, actionIndex) {
@@ -204,9 +226,9 @@
                     let value = norm(cell.innerText || cell.textContent);
 
                     if (input) {
-                        value = input.tagName === 'SELECT'
-                            ? (input.selectedOptions[0]?.text || '')
-                            : (input.value || '');
+                        value = input.tagName === 'SELECT' ?
+                            (input.selectedOptions[0]?.text || '') :
+                            (input.value || '');
                     }
 
                     const tr = document.createElement('tr');

@@ -247,7 +247,7 @@ class GmpController extends Controller
 
     public function export(Request $request)
     {
-        $date = $request->input('date');
+        $date = $request->input('bulan');
         $atribut = $request->input('atribut');
 
         if (!$date || !$atribut) {
@@ -392,9 +392,9 @@ class GmpController extends Controller
     // EXPORT KHUSUS DATA AUDIT
     // ======================================================
 
-public function exportExcelAudit(Request $request)
+    public function exportExcelAudit(Request $request)
     {
-        $date = $request->input('date');
+        $date = $request->input('bulan');
         $atribut = $request->input('atribut');
 
         if (!$date || !$atribut) {
