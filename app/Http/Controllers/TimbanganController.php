@@ -52,7 +52,7 @@ class TimbanganController extends Controller
         $search = $request->input('search');
         $date = $request->input('date');
 
-        $data = Timbangan::auditData()
+        $data = \App\Services\AuditRecordService::indexQuery(Timbangan::class)
             ->when($search, function ($query) use ($search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('username', 'like', "%{$search}%")
@@ -155,9 +155,7 @@ class TimbanganController extends Controller
         abort_if((int) (auth()->user()->type_user ?? -1) === 5, 403, 'Auditor hanya memiliki akses melihat data Audit.');
 
         $timbangan = Timbangan::withoutGlobalScopes()->where('uuid', $uuid)->firstOrFail();
-        $isAudit = (bool) $timbangan->is_audit;
-
-        $username_updated = Auth::user()->username ?? 'User RTM';
+        $isAudit = (bool) $timbangan->is_audit;$username_updated = Auth::user()->username ?? 'User RTM';
         $nama_produksi = session()->has('selected_produksi')
             ? \App\Models\User::where('uuid', session('selected_produksi'))->first()->name
             : 'Produksi RTM';
@@ -185,6 +183,10 @@ class TimbanganController extends Controller
             'username_updated' => $username_updated,
             'nama_produksi' => $nama_produksi,
         ];
+
+        // Salin hanya saat data valid siap disimpan; record Audit yang ada dipakai kembali.
+        $timbangan = \App\Services\AuditRecordService::prepareForUpdate($timbangan);
+        $isAudit = true;
 
         $timbangan->update($data);
         $timbangan->update([

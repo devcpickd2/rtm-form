@@ -54,7 +54,7 @@ class PemusnahanController extends Controller
         $search = $request->input('search');
         $date = $request->input('date');
 
-        $data = Pemusnahan::auditData()
+        $data = \App\Services\AuditRecordService::indexQuery(Pemusnahan::class)
             ->when($search, function ($query) use ($search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('username', 'like', "%{$search}%")
@@ -140,9 +140,7 @@ class PemusnahanController extends Controller
         }
 
         $pemusnahan = Pemusnahan::withoutGlobalScope('operational')->where('uuid', $uuid)->firstOrFail();
-        $isAudit = (bool) $pemusnahan->is_audit;
-
-        $username_updated = session('username_updated', 'Harnis');
+        $isAudit = (bool) $pemusnahan->is_audit;$username_updated = session('username_updated', 'Harnis');
 
         $request->validate([
             'date'  => 'required|date',
@@ -163,6 +161,10 @@ class PemusnahanController extends Controller
         ]);
 
         $data['username_updated'] = Auth::user()->username;
+
+        // Salin hanya saat data valid siap disimpan; record Audit yang ada dipakai kembali.
+        $pemusnahan = \App\Services\AuditRecordService::prepareForUpdate($pemusnahan);
+        $isAudit = true;
 
         $pemusnahan->update($data);
 

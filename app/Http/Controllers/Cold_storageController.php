@@ -47,7 +47,7 @@ class Cold_storageController extends Controller
         $search = $request->input('search');
         $date = $request->input('date');
 
-        $data = Cold_storage::auditData()
+        $data = \App\Services\AuditRecordService::indexQuery(Cold_storage::class)
             ->when($search, function ($query) use ($search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('username', 'like', "%{$search}%")
@@ -148,6 +148,10 @@ class Cold_storageController extends Controller
             'username_updated' => Auth::user()->username, // ambil dari login
             'suhu_cs'          => json_encode($request->input('suhu_cs', []), JSON_UNESCAPED_UNICODE),
         ];
+
+        // Salin hanya saat data valid siap disimpan; record Audit yang ada dipakai kembali.
+        $cold_storage = \App\Services\AuditRecordService::prepareForUpdate($cold_storage);
+        $isAudit = true;
 
         $cold_storage->update($data);
 

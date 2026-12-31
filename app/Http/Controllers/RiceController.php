@@ -53,7 +53,7 @@ class RiceController extends Controller
         $search = $request->input('search');
         $date = $request->input('date');
 
-        $data = Rice::auditData()
+        $data = \App\Services\AuditRecordService::indexQuery(Rice::class)
             ->when($search, function ($query) use ($search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('username', 'like', "%{$search}%")
@@ -199,9 +199,7 @@ class RiceController extends Controller
         }
 
         $rice = Rice::withoutGlobalScope('operasional')->where('uuid', $uuid)->firstOrFail();
-        $isAudit = (bool) $rice->is_audit;
-
-        // Ambil username_updated & nama_produksi
+        $isAudit = (bool) $rice->is_audit;// Ambil username_updated & nama_produksi
         $username_updated = Auth::user()->username ?? 'User RTM';
 
         $nama_produksi = session()->has('selected_produksi')
@@ -236,6 +234,10 @@ class RiceController extends Controller
             $request->input('catatan', []),
             JSON_UNESCAPED_UNICODE
         );
+
+        // Salin hanya saat data valid siap disimpan; record Audit yang ada dipakai kembali.
+        $rice = \App\Services\AuditRecordService::prepareForUpdate($rice);
+        $isAudit = true;
 
         $rice->update($data);
 

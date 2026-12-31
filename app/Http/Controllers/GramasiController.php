@@ -52,7 +52,7 @@ class GramasiController extends Controller
         $search = $request->input('search');
         $date = $request->input('date');
 
-        $data = Gramasi::auditData()
+        $data = \App\Services\AuditRecordService::indexQuery(Gramasi::class)
             ->when($search, function ($query) use ($search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('username', 'like', "%{$search}%")
@@ -219,6 +219,10 @@ class GramasiController extends Controller
 
         $data['gramasi_topping'] = json_encode($gramasi_topping, JSON_UNESCAPED_UNICODE);
         $data['tgl_update_produksi'] = Carbon::parse(now())->addHour();
+
+        // Salin hanya saat data valid siap disimpan; record Audit yang ada dipakai kembali.
+        $gramasi = \App\Services\AuditRecordService::prepareForUpdate($gramasi);
+        $isAudit = true;
 
         $gramasi->update($data);
 

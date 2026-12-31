@@ -54,7 +54,7 @@ class YoshinoyaController extends Controller
         $search = $request->input('search');
         $date = $request->input('date');
 
-        $data = Yoshinoya::auditData()
+        $data = \App\Services\AuditRecordService::indexQuery(Yoshinoya::class)
             ->when($search, function ($query) use ($search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('username', 'like', "%{$search}%")
@@ -155,9 +155,7 @@ class YoshinoyaController extends Controller
         abort_if((int) (auth()->user()->type_user ?? -1) === 5, 403, 'Auditor hanya memiliki akses melihat data Audit.');
 
         $yoshinoya = Yoshinoya::withoutGlobalScopes()->where('uuid', $uuid)->firstOrFail();
-        $isAudit = (bool) $yoshinoya->is_audit;
-
-        $username_updated = Auth::user()->username ?? 'User RTM';
+        $isAudit = (bool) $yoshinoya->is_audit;$username_updated = Auth::user()->username ?? 'User RTM';
         $nama_produksi = session('selected_produksi')
             ? User::where('uuid', session('selected_produksi'))->value('name')
             : 'Produksi RTM';
@@ -197,6 +195,10 @@ class YoshinoyaController extends Controller
 
         $data['username_updated'] = $username_updated;
         $data['nama_produksi'] = $nama_produksi;
+
+        // Salin hanya saat data valid siap disimpan; record Audit yang ada dipakai kembali.
+        $yoshinoya = \App\Services\AuditRecordService::prepareForUpdate($yoshinoya);
+        $isAudit = true;
 
         $yoshinoya->update($data);
         $yoshinoya->update(['tgl_update_produksi' => now()->addHour()]);

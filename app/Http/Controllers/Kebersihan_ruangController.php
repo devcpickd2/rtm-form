@@ -50,7 +50,7 @@ class Kebersihan_ruangController extends Controller
         $search = $request->input('search');
         $date = $request->input('date');
 
-        $data = Kebersihan_ruang::auditData()
+        $data = \App\Services\AuditRecordService::indexQuery(Kebersihan_ruang::class)
             ->when($date, function ($query) use ($date) {
                 $query->whereDate('date', $date);
             })
@@ -191,6 +191,10 @@ class Kebersihan_ruangController extends Controller
             }
             $data[$area] = $rows;
         }
+
+        // Salin hanya saat data valid siap disimpan; record Audit yang ada dipakai kembali.
+        $kebersihan_ruang = \App\Services\AuditRecordService::prepareForUpdate($kebersihan_ruang);
+        $isAudit = true;
 
         $kebersihan_ruang->update($data);
 

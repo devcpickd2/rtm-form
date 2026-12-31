@@ -51,7 +51,7 @@ class GmpController extends Controller
         $search = $request->input('search');
         $date = $request->input('date');
 
-        $data = Gmp::auditData()
+        $data = \App\Services\AuditRecordService::indexQuery(Gmp::class)
             ->when($date, function ($query) use ($date) {
                 $query->whereDate('date', $date);
             })
@@ -151,6 +151,10 @@ class GmpController extends Controller
         foreach ($areas as $area) {
             $data[$area] = $request->input($area, []);
         }
+
+        // Salin hanya saat data valid siap disimpan; record Audit yang ada dipakai kembali.
+        $gmp = \App\Services\AuditRecordService::prepareForUpdate($gmp);
+        $isAudit = true;
 
         $gmp->update($data);
 

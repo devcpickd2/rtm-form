@@ -69,8 +69,7 @@ class SuhuController extends Controller
             'Anda tidak memiliki akses ke Data Audit.'
         );
 
-        $data = Suhu::query()
-            ->audit()
+        $data = \App\Services\AuditRecordService::indexQuery(Suhu::class)
             ->with('originalVersion')
             ->when($request->filled('date'), function ($query) use ($request) {
                 $query->whereDate('date', $request->date);
@@ -140,6 +139,7 @@ class SuhuController extends Controller
             403,
             'AUDITOR hanya memiliki akses baca.'
         );
+
         $request->validate([
             'date'  => 'required|date',
             'pukul' => 'required',
@@ -289,6 +289,10 @@ class SuhuController extends Controller
         $data['nama_produksi'] = session()->has('selected_produksi')
             ? \App\Models\User::where('uuid', session('selected_produksi'))->first()->name
             : null;
+
+        // Salin hanya saat data valid siap disimpan; record Audit yang ada dipakai kembali.
+        $suhu = \App\Services\AuditRecordService::prepareForUpdate($suhu);
+        $isAudit = true;
 
         $suhu->update($data);
 

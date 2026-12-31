@@ -49,7 +49,7 @@ class ThawingController extends Controller
         $search = $request->input('search');
         $date = $request->input('date');
 
-        $data = Thawing::auditData()
+        $data = \App\Services\AuditRecordService::indexQuery(Thawing::class)
             ->when($search, function ($query) use ($search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('username', 'like', "%{$search}%")
@@ -153,8 +153,7 @@ class ThawingController extends Controller
         abort_if((int) (auth()->user()->type_user ?? -1) === 5, 403, 'Auditor hanya memiliki akses melihat data Audit.');
 
         $thawing = Thawing::withoutGlobalScopes()->where('uuid', $uuid)->firstOrFail();
-        $isAudit = (bool) $thawing->is_audit;
-        // Ambil username_updated & nama_produksi
+        $isAudit = (bool) $thawing->is_audit;// Ambil username_updated & nama_produksi
         $username_updated = Auth::user()->username ?? 'User RTM';
         $nama_produksi = session()->has('selected_produksi')
             ? \App\Models\User::where('uuid', session('selected_produksi'))->first()->name
@@ -198,6 +197,10 @@ class ThawingController extends Controller
 
         $data['username_updated'] = $username_updated;
         $data['nama_produksi'] = $nama_produksi;
+
+        // Salin hanya saat data valid siap disimpan; record Audit yang ada dipakai kembali.
+        $thawing = \App\Services\AuditRecordService::prepareForUpdate($thawing);
+        $isAudit = true;
 
         $thawing->update($data);
 

@@ -61,7 +61,7 @@ class CookingController extends Controller
         $search = $request->input('search');
         $date = $request->input('date');
 
-        $data = Cooking::auditData()
+        $data = \App\Services\AuditRecordService::indexQuery(Cooking::class)
             ->when($search, function ($query) use ($search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('username', 'like', "%{$search}%")
@@ -226,8 +226,7 @@ class CookingController extends Controller
         abort_if((int) (auth()->user()->type_user ?? -1) === 5, 403, 'Auditor hanya memiliki akses melihat data Audit.');
 
         $cooking = Cooking::withoutGlobalScopes()->where('uuid', $uuid)->firstOrFail();
-        $isAudit = (bool) $cooking->is_audit;
-        $username_updated = session('username_updated', 'Harnis');
+        $isAudit = (bool) $cooking->is_audit;$username_updated = session('username_updated', 'Harnis');
         $nama_produksi    = session('nama_produksi', 'Produksi RTM');
 
         $request->validate([
@@ -275,6 +274,10 @@ class CookingController extends Controller
         $data['nama_produksi']    = session()->has('selected_produksi')
             ? \App\Models\User::where('uuid', session('selected_produksi'))->first()->name
             : null;
+        // Salin hanya saat data valid siap disimpan; record Audit yang ada dipakai kembali.
+        $cooking = \App\Services\AuditRecordService::prepareForUpdate($cooking);
+        $isAudit = true;
+
         $cooking->update($data);
         $cooking->update(['tgl_update_produksi' => Carbon::parse($cooking->updated_at)->addHour()]);
         return redirect()->route($isAudit ? 'cooking.audit' : 'cooking.index')

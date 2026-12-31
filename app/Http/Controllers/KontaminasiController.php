@@ -55,7 +55,7 @@ class KontaminasiController extends Controller
         $search = $request->input('search');
         $date = $request->input('date');
 
-        $data = Kontaminasi::auditData()
+        $data = \App\Services\AuditRecordService::indexQuery(Kontaminasi::class)
             ->when($search, function ($query) use ($search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('username', 'like', "%{$search}%")
@@ -231,6 +231,10 @@ class KontaminasiController extends Controller
         $data['nama_produksi'] = session()->has('selected_produksi')
             ? User::where('uuid', session('selected_produksi'))->value('name')
             : null;
+
+        // Salin hanya saat data valid siap disimpan; record Audit yang ada dipakai kembali.
+        $kontaminasi = \App\Services\AuditRecordService::prepareForUpdate($kontaminasi);
+        $isAudit = true;
 
         $kontaminasi->update($data);
 

@@ -55,7 +55,7 @@ class PremixController extends Controller
         $search = $request->input('search');
         $date = $request->input('date');
 
-        $data = Premix::auditData()
+        $data = \App\Services\AuditRecordService::indexQuery(Premix::class)
             ->when($search, function ($query) use ($search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('username', 'like', "%{$search}%")
@@ -179,6 +179,10 @@ class PremixController extends Controller
 
         $data['username_updated'] = $username_updated;
         $data['nama_produksi']    = $nama_produksi;
+
+        // Salin hanya saat data valid siap disimpan; record Audit yang ada dipakai kembali.
+        $premix = \App\Services\AuditRecordService::prepareForUpdate($premix);
+        $isAudit = true;
 
         $premix->update($data);
 

@@ -61,7 +61,7 @@ class SanitasiController extends Controller
         $search = $request->input('search');
         $date = $request->input('date');
 
-        $data = Sanitasi::auditData()
+        $data = \App\Services\AuditRecordService::indexQuery(Sanitasi::class)
             ->when($date, function ($query) use ($date) {
                 $query->whereDate('date', $date);
             })
@@ -275,6 +275,10 @@ class SanitasiController extends Controller
         $data['nama_produksi']    = session()->has('selected_produksi')
             ? User::where('uuid', session('selected_produksi'))->value('name')
             : null;
+
+        // Salin hanya saat data valid siap disimpan; record Audit yang ada dipakai kembali.
+        $sanitasi = \App\Services\AuditRecordService::prepareForUpdate($sanitasi);
+        $isAudit = true;
 
         $sanitasi->update($data);
 

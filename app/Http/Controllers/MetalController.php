@@ -52,7 +52,7 @@ class MetalController extends Controller
         $search = $request->input('search');
         $date = $request->input('date');
 
-        $data = Metal::auditData()
+        $data = \App\Services\AuditRecordService::indexQuery(Metal::class)
             ->when($search, function ($query) use ($search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('username', 'like', "%{$search}%")
@@ -187,6 +187,10 @@ class MetalController extends Controller
             : null;
 
         // update data
+        // Salin hanya saat data valid siap disimpan; record Audit yang ada dipakai kembali.
+        $metal = \App\Services\AuditRecordService::prepareForUpdate($metal);
+        $isAudit = true;
+
         $metal->update([
             'date'              => $request->date,
             'shift'             => $request->shift,

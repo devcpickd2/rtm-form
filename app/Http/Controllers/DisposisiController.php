@@ -53,7 +53,7 @@ class DisposisiController extends Controller
         $search = $request->input('search');
         $date = $request->input('date');
 
-        $data = Disposisi::auditData()
+        $data = \App\Services\AuditRecordService::indexQuery(Disposisi::class)
             ->when($search, function ($query) use ($search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('username', 'like', "%{$search}%")
@@ -181,6 +181,10 @@ class DisposisiController extends Controller
         $data['nama_produksi'] = session()->has('selected_produksi')
             ? \App\Models\User::where('uuid', session('selected_produksi'))->first()->name
             : null;
+
+        // Salin hanya saat data valid siap disimpan; record Audit yang ada dipakai kembali.
+        $disposisi = \App\Services\AuditRecordService::prepareForUpdate($disposisi);
+        $isAudit = true;
 
         $disposisi->update($data);
 

@@ -50,7 +50,7 @@ class XrayController extends Controller
         $search = $request->input('search');
         $date = $request->input('date');
 
-        $data = Xray::auditData()
+        $data = \App\Services\AuditRecordService::indexQuery(Xray::class)
             ->when($search, function ($q) use ($search) {
                 $q->where(function ($sub) use ($search) {
                     $sub->where('username', 'like', "%{$search}%")
@@ -143,8 +143,7 @@ class XrayController extends Controller
         abort_if((int) (auth()->user()->type_user ?? -1) === 5, 403, 'Auditor hanya memiliki akses melihat data Audit.');
 
         $xray = Xray::withoutGlobalScopes()->where('uuid', $uuid)->firstOrFail();
-        $isAudit = (bool) $xray->is_audit;
-        $username_updated = Auth::user()->username ?? 'User RTM';
+        $isAudit = (bool) $xray->is_audit;$username_updated = Auth::user()->username ?? 'User RTM';
         $nama_produksi = session()->has('selected_produksi')
             ? \App\Models\User::where('uuid', session('selected_produksi'))->first()->name
             : 'Produksi RTM';
@@ -176,6 +175,10 @@ class XrayController extends Controller
                 'tindakan_koreksi' => $item['tindakan_koreksi'] ?? null,
             ];
         }
+
+        // Salin hanya saat data valid siap disimpan; record Audit yang ada dipakai kembali.
+        $xray = \App\Services\AuditRecordService::prepareForUpdate($xray);
+        $isAudit = true;
 
         $xray->update([
             'date' => $request->date,

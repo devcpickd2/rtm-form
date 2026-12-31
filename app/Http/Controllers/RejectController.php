@@ -52,7 +52,7 @@ class RejectController extends Controller
         $search = $request->input('search');
         $date = $request->input('date');
 
-        $data = Reject::auditData()
+        $data = \App\Services\AuditRecordService::indexQuery(Reject::class)
             ->when($search, function ($query) use ($search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('username', 'like', "%{$search}%")
@@ -348,9 +348,7 @@ class RejectController extends Controller
         abort_if((int) (auth()->user()->type_user ?? -1) === 5, 403, 'Auditor hanya memiliki akses melihat data Audit.');
 
         $reject = Reject::withoutGlobalScopes()->where('uuid', $uuid)->firstOrFail();
-        $isAudit = (bool) $reject->is_audit;
-
-        // ambil username_updated & nama_produksi
+        $isAudit = (bool) $reject->is_audit;// ambil username_updated & nama_produksi
         $username_updated = Auth::user()->username;
         $nama_produksi = session()->has('selected_produksi')
             ? \App\Models\User::where('uuid', session('selected_produksi'))->first()->name
@@ -392,6 +390,10 @@ class RejectController extends Controller
         $data['nama_produksi']    = $nama_produksi;
 
         $data['tgl_update_produksi'] = Carbon::now()->addHour();
+
+        // Salin hanya saat data valid siap disimpan; record Audit yang ada dipakai kembali.
+        $reject = \App\Services\AuditRecordService::prepareForUpdate($reject);
+        $isAudit = true;
 
         $reject->update($data);
 

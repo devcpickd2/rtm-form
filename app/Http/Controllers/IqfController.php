@@ -61,7 +61,7 @@ class IqfController extends Controller
         $search = $request->input('search');
         $date = $request->input('date');
 
-        $data = Iqf::auditData()
+        $data = \App\Services\AuditRecordService::indexQuery(Iqf::class)
             ->when($search, function ($query) use ($search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('username', 'like', "%{$search}%")
@@ -211,9 +211,7 @@ class IqfController extends Controller
         ]);
 
         $iqf = Iqf::withoutGlobalScopes()->where('uuid', $uuid)->firstOrFail();
-        $isAudit = (bool) $iqf->is_audit;
-
-        // Ambil input suhu
+        $isAudit = (bool) $iqf->is_audit;// Ambil input suhu
         $input = $request->input('suhu_pusat', []);
         $suhu = [];
 
@@ -232,6 +230,10 @@ class IqfController extends Controller
                 }
             }
         }
+
+        // Salin hanya saat data valid siap disimpan; record Audit yang ada dipakai kembali.
+        $iqf = \App\Services\AuditRecordService::prepareForUpdate($iqf);
+        $isAudit = true;
 
         $iqf->update([
             'date' => $request->date,

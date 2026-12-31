@@ -59,7 +59,7 @@ class Sample_retainController extends Controller
     {
         $search = $request->input('search');
 
-        $data = Sample_retain::auditData()
+        $data = \App\Services\AuditRecordService::indexQuery(Sample_retain::class)
             ->when($search, function ($query) use ($search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('username', 'like', "%{$search}%")
@@ -138,8 +138,7 @@ class Sample_retainController extends Controller
         }
 
         $sample_retain = Sample_retain::withoutGlobalScope('operational')->where('uuid', $uuid)->firstOrFail();
-        $isAudit = (bool) $sample_retain->is_audit;
-        $username_updated = Auth::user()->username;
+        $isAudit = (bool) $sample_retain->is_audit;$username_updated = Auth::user()->username;
 
         $request->validate([
             'nama_produk'    => 'required',
@@ -155,6 +154,10 @@ class Sample_retainController extends Controller
             'username_updated' => $username_updated,
             'analisa' => json_encode($analisa, JSON_UNESCAPED_UNICODE),
         ];
+
+        // Salin hanya saat data valid siap disimpan; record Audit yang ada dipakai kembali.
+        $sample_retain = \App\Services\AuditRecordService::prepareForUpdate($sample_retain);
+        $isAudit = true;
 
         $sample_retain->update($data);
 

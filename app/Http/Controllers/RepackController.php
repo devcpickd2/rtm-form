@@ -53,7 +53,7 @@ class RepackController extends Controller
         $search = $request->input('search');
         $date = $request->input('date');
 
-        $data = Repack::auditData()
+        $data = \App\Services\AuditRecordService::indexQuery(Repack::class)
             ->when($search, function ($query) use ($search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('username', 'like', "%{$search}%")
@@ -175,9 +175,7 @@ class RepackController extends Controller
         abort_if((int) (auth()->user()->type_user ?? -1) === 5, 403, 'Auditor hanya memiliki akses melihat data Audit.');
 
         $repack = Repack::withoutGlobalScopes()->where('uuid', $uuid)->firstOrFail();
-        $isAudit = (bool) $repack->is_audit;
-
-        // ambil username_updated & nama_produksi dari session
+        $isAudit = (bool) $repack->is_audit;// ambil username_updated & nama_produksi dari session
         $username_updated = Auth::user()->username;
         $nama_produksi = session()->has('selected_produksi')
             ? \App\Models\User::where('uuid', session('selected_produksi'))->first()->name
@@ -223,6 +221,10 @@ class RepackController extends Controller
 
         $data['username_updated'] = $username_updated;
         $data['nama_produksi']    = $nama_produksi;
+
+        // Salin hanya saat data valid siap disimpan; record Audit yang ada dipakai kembali.
+        $repack = \App\Services\AuditRecordService::prepareForUpdate($repack);
+        $isAudit = true;
 
         $repack->update($data);
 

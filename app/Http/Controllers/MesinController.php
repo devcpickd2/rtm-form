@@ -54,7 +54,7 @@ class MesinController extends Controller
         $search = $request->input('search');
         $date = $request->input('date');
 
-        $data = Mesin::auditData()
+        $data = \App\Services\AuditRecordService::indexQuery(Mesin::class)
             ->when($search, function ($query) use ($search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('username', 'like', "%{$search}%")
@@ -181,9 +181,7 @@ class MesinController extends Controller
         abort_if((int) (auth()->user()->type_user ?? -1) === 5, 403, 'Auditor hanya memiliki akses melihat data Audit.');
 
         $mesin = Mesin::withoutGlobalScopes()->where('uuid', $uuid)->firstOrFail();
-        $isAudit = (bool) $mesin->is_audit;
-
-        // validasi basic
+        $isAudit = (bool) $mesin->is_audit;// validasi basic
         $validated = $request->validate([
             'date' => 'required|date',
             'shift' => 'required|in:1,2,3',
@@ -234,6 +232,10 @@ class MesinController extends Controller
         $validated['nama_produksi']       = $nama_produksi;
 
         // update data utama
+        // Salin hanya saat data valid siap disimpan; record Audit yang ada dipakai kembali.
+        $mesin = \App\Services\AuditRecordService::prepareForUpdate($mesin);
+        $isAudit = true;
+
         $mesin->update($validated);
 
         // Update tgl_update_produksi = updated_at + 1 jam

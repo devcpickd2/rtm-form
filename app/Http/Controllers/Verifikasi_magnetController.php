@@ -56,7 +56,7 @@ class Verifikasi_magnetController extends Controller
         $search = $request->input('search');
         $date = $request->input('date');
 
-        $data = Verifikasi_magnet::auditData()
+        $data = \App\Services\AuditRecordService::indexQuery(Verifikasi_magnet::class)
             ->when($search, function ($query) use ($search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('username', 'like', "%{$search}%")
@@ -217,6 +217,10 @@ class Verifikasi_magnetController extends Controller
         $data['nama_produksi'] = session()->has('selected_produksi')
             ? User::where('uuid', session('selected_produksi'))->value('name')
             : null;
+
+        // Salin hanya saat data valid siap disimpan; record Audit yang ada dipakai kembali.
+        $verifikasi_magnet = \App\Services\AuditRecordService::prepareForUpdate($verifikasi_magnet);
+        $isAudit = true;
 
         $verifikasi_magnet->update($data);
 

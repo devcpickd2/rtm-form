@@ -59,7 +59,7 @@ class InventarisController extends Controller
         $search = trim($request->input('search'));
         $date = $request->input('date');
 
-        $data = Inventaris::auditData()
+        $data = \App\Services\AuditRecordService::indexQuery(Inventaris::class)
             ->when($date, function ($query) use ($date) {
                 $query->whereDate('date', $date);
             })
@@ -167,6 +167,10 @@ class InventarisController extends Controller
         ];
 
         $data['username_updated'] = Auth::user()->username;
+        // Salin hanya saat data valid siap disimpan; record Audit yang ada dipakai kembali.
+        $inventaris = \App\Services\AuditRecordService::prepareForUpdate($inventaris);
+        $isAudit = true;
+
         $inventaris->update($data);
         return redirect()->route($isAudit ? 'inventaris.audit' : 'inventaris.index')
             ->with('success', 'Data Estafet Alat QC berhasil diperbarui');

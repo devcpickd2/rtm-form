@@ -50,7 +50,7 @@ class ReturController extends Controller
         $search = $request->input('search');
         $date = $request->input('date');
 
-        $data = Retur::auditData()
+        $data = \App\Services\AuditRecordService::indexQuery(Retur::class)
             ->when($search, function ($query) use ($search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('username', 'like', "%{$search}%")
@@ -152,9 +152,7 @@ class ReturController extends Controller
         }
 
         $retur = Retur::withoutGlobalScope('operational')->where('uuid', $uuid)->firstOrFail();
-        $isAudit = (bool) $retur->is_audit;
-
-        $username_updated = Auth::user()->username;
+        $isAudit = (bool) $retur->is_audit;$username_updated = Auth::user()->username;
 
         $request->validate([
             'date'  => 'required|date',
@@ -191,6 +189,10 @@ class ReturController extends Controller
         ]);
 
         $data['username_updated'] = $username_updated;
+
+        // Salin hanya saat data valid siap disimpan; record Audit yang ada dipakai kembali.
+        $retur = \App\Services\AuditRecordService::prepareForUpdate($retur);
+        $isAudit = true;
 
         $retur->update($data);
 

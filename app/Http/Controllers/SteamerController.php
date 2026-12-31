@@ -54,7 +54,7 @@ class SteamerController extends Controller
         $search = $request->input('search');
         $date = $request->input('date');
 
-        $data = Steamer::auditData()
+        $data = \App\Services\AuditRecordService::indexQuery(Steamer::class)
             ->when($search, function ($query) use ($search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('username', 'like', "%{$search}%")
@@ -164,9 +164,7 @@ class SteamerController extends Controller
         abort_if((int) (auth()->user()->type_user ?? -1) === 5, 403, 'Auditor hanya memiliki akses melihat data Audit.');
 
         $steamer = Steamer::withoutGlobalScopes()->where('uuid', $uuid)->firstOrFail();
-        $isAudit = (bool) $steamer->is_audit;
-
-        // Ambil username_updated & nama_produksi
+        $isAudit = (bool) $steamer->is_audit;// Ambil username_updated & nama_produksi
         $username_updated = Auth::user()->username ?? 'User RTM';
         $nama_produksi = session()->has('selected_produksi')
             ? \App\Models\User::where('uuid', session('selected_produksi'))->first()->name
@@ -189,6 +187,10 @@ class SteamerController extends Controller
             'steaming'         => json_encode($request->input('steaming', []), JSON_UNESCAPED_UNICODE),
             'catatan'          => json_encode($request->input('catatan', []), JSON_UNESCAPED_UNICODE),
         ];
+
+        // Salin hanya saat data valid siap disimpan; record Audit yang ada dipakai kembali.
+        $steamer = \App\Services\AuditRecordService::prepareForUpdate($steamer);
+        $isAudit = true;
 
         $steamer->update($data);
 

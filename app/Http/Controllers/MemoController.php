@@ -50,7 +50,7 @@ class MemoController extends Controller
         $search = $request->input('search');
         $date = $request->input('date');
 
-        $data = Memo::auditData()
+        $data = \App\Services\AuditRecordService::indexQuery(Memo::class)
             ->when($search, function ($query) use ($search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('retur_dari', 'like', "%{$search}%")
@@ -153,6 +153,10 @@ class MemoController extends Controller
         ]);
 
         $data['username_updated'] = $username_updated;
+
+        // Salin hanya saat data valid siap disimpan; record Audit yang ada dipakai kembali.
+        $memo = \App\Services\AuditRecordService::prepareForUpdate($memo);
+        $isAudit = true;
 
         $memo->update($data);
 

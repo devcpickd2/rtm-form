@@ -70,7 +70,7 @@ class Sample_bulananController extends Controller
         $search = $request->input('search');
         $date = $request->input('date');
 
-        $data = Sample_bulanan::auditData()
+        $data = \App\Services\AuditRecordService::indexQuery(Sample_bulanan::class)
             ->when($search, function ($query) use ($search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('username', 'like', "%{$search}%")
@@ -163,8 +163,7 @@ class Sample_bulananController extends Controller
         }
 
         $sample_bulanan = Sample_bulanan::withoutGlobalScope('operational')->where('uuid', $uuid)->firstOrFail();
-        $isAudit = (bool) $sample_bulanan->is_audit;
-        $username_updated = Auth::user()->username;
+        $isAudit = (bool) $sample_bulanan->is_audit;$username_updated = Auth::user()->username;
 
         $request->validate([
             'date'           => 'required|date',
@@ -189,6 +188,10 @@ class Sample_bulananController extends Controller
             'sample_storage' => json_encode($sample_storage, JSON_UNESCAPED_UNICODE),
             'sample' => json_encode($sample, JSON_UNESCAPED_UNICODE),
         ];
+
+        // Salin hanya saat data valid siap disimpan; record Audit yang ada dipakai kembali.
+        $sample_bulanan = \App\Services\AuditRecordService::prepareForUpdate($sample_bulanan);
+        $isAudit = true;
 
         $sample_bulanan->update($data);
 

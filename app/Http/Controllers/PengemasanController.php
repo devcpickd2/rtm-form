@@ -52,7 +52,7 @@ class PengemasanController extends Controller
         $search = $request->input('search');
         $date = $request->input('date');
 
-        $data = Pengemasan::auditData()
+        $data = \App\Services\AuditRecordService::indexQuery(Pengemasan::class)
             ->when($search, function ($query) use ($search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('username', 'like', "%{$search}%")
@@ -304,6 +304,10 @@ class PengemasanController extends Controller
         $data['box_checking']  = json_encode($boxChecking);
         $data['tray_packing']  = json_encode($trayPacking);
         $data['box_packing']   = json_encode($boxPacking);
+
+        // Salin hanya saat data valid siap disimpan; record Audit yang ada dipakai kembali.
+        $pengemasan = \App\Services\AuditRecordService::prepareForUpdate($pengemasan);
+        $isAudit = true;
 
         $pengemasan->update($data);
 

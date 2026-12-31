@@ -58,7 +58,7 @@ class ThumblingController extends Controller
         $search = $request->input('search');
         $date = $request->input('date');
 
-        $data = Thumbling::auditData()
+        $data = \App\Services\AuditRecordService::indexQuery(Thumbling::class)
             ->when($search, function ($query) use ($search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('username', 'like', "%{$search}%")
@@ -174,9 +174,7 @@ class ThumblingController extends Controller
         abort_if((int) (auth()->user()->type_user ?? -1) === 5, 403, 'Auditor hanya memiliki akses melihat data Audit.');
 
         $thumbling = Thumbling::withoutGlobalScopes()->where('uuid', $uuid)->firstOrFail();
-        $isAudit = (bool) $thumbling->is_audit;
-
-        $username_updated = Auth::user()->username ?? 'User RTM';
+        $isAudit = (bool) $thumbling->is_audit;$username_updated = Auth::user()->username ?? 'User RTM';
         $nama_produksi = session()->has('selected_produksi')
             ? \App\Models\User::where('uuid', session('selected_produksi'))->value('name')
             : 'Produksi RTM';
@@ -253,6 +251,10 @@ class ThumblingController extends Controller
 
         // ===== SAVE =====
         $thumbling->fill($validated);
+        // Salin hanya saat data valid siap disimpan; record Audit yang ada dipakai kembali.
+        $thumbling = \App\Services\AuditRecordService::prepareForUpdate($thumbling);
+        $isAudit = true;
+
         $thumbling->save();
 
         return redirect()

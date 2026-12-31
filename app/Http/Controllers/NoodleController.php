@@ -64,7 +64,7 @@ class NoodleController extends Controller
         $search = $request->input('search');
         $date = $request->input('date');
 
-        $data = Noodle::auditData()
+        $data = \App\Services\AuditRecordService::indexQuery(Noodle::class)
             ->when($search, function ($query) use ($search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('username', 'like', "%{$search}%")
@@ -282,9 +282,7 @@ class NoodleController extends Controller
         }
 
         $noodle = Noodle::withoutGlobalScope('operasional')->where('uuid', $uuid)->firstOrFail();
-        $isAudit = (bool) $noodle->is_audit;
-
-        $data = $request->validate([
+        $isAudit = (bool) $noodle->is_audit;$data = $request->validate([
             'date'        => 'required|date',
             'shift'       => 'required',
             'nama_produk' => 'required|string',
@@ -388,6 +386,10 @@ class NoodleController extends Controller
             $request->input('catatan', []),
             JSON_UNESCAPED_UNICODE
         );
+
+        // Salin hanya saat data valid siap disimpan; record Audit yang ada dipakai kembali.
+        $noodle = \App\Services\AuditRecordService::prepareForUpdate($noodle);
+        $isAudit = true;
 
         $noodle->update($data);
 
